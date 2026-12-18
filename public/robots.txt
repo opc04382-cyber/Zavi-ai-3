@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://faizanservice.github.io/faizan-service/sitemap.xml
