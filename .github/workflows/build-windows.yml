@@ -1,0 +1,85 @@
+name: Build & Publish Windows Installer
+
+on:
+  push:
+    branches: ["main"]
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "Release tag (e.g. v1.0.0) when publishing a GitHub Release"
+        required: false
+        default: "v1.0.0"
+      publish_release:
+        description: "Publish Zavi-AI-Setup.exe to GitHub Releases"
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: TypeScript typecheck
+        run: npm run typecheck
+
+      - name: Build production web bundle & Windows x64 NSIS installer
+        run: npm run dist:win
+
+      - name: Verify installer artifact and compute SHA-256 checksum
+        shell: pwsh
+        run: |
+          $installer = "release/Zavi-AI-Setup.exe"
+          if (-not (Test-Path $installer)) {
+            throw "Expected installer not found at $installer"
+          }
+          $hash = (Get-FileHash -Path $installer -Algorithm SHA256).Hash.ToLower()
+          "$hash  Zavi-AI-Setup.exe" | Out-File -FilePath "release/SHA256SUMS.txt" -Encoding utf8
+          Get-Item $installer | Select-Object Name, Length
+
+      - name: Upload installer workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Zavi-AI-Setup-Windows-x64
+          path: |
+            release/Zavi-AI-Setup.exe
+            release/SHA256SUMS.txt
+
+      - name: Publish official GitHub Release
+        if: >-
+          startsWith(github.ref, 'refs/tags/v') ||
+          (github.event_name == 'workflow_dispatch' && inputs.publish_release)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || inputs.release_tag }}
+          name: Zavi AI ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || inputs.release_tag }} (Windows 64-bit)
+          draft: false
+          prerelease: false
+          generate_release_notes: true
+          body: |
+            ## Zavi AI for Windows (64-bit)
+
+            Standalone Windows desktop installer for Windows 10 and Windows 11 (64-bit). No Node.js, npm, or external runtime required.
+
+            ### Included in `Zavi-AI-Setup.exe`
+            - Guided Zavi AI installer with custom installation directory support
+            - Desktop and Start Menu shortcuts
+            - Option to launch Zavi AI automatically after installation
+            - Clean uninstall support via Windows Settings → Apps
+          files: |
+            release/Zavi-AI-Setup.exe
+            release/SHA256SUMS.txt

@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { drawing } from "../lib/drawings";
 import {
   VerifiedUserFeatureCard,
@@ -13,6 +14,7 @@ import {
   VerifiedUserFeatureHighlight,
   type VerifiedUserFeatureHighlightProps,
 } from "../components/VerifiedUserFeatureHighlight";
+import { ProofSubmissionModal } from "../components/ProofSubmissionModal";
 
 type RatingsStarsInlineProps = {
   href: string;
@@ -189,21 +191,10 @@ const voiceNoteQuoteCards: VerifiedUserFeatureHighlightProps[] = [
 ];
 
 export function TheyDidnTBuySection() {
+  const [isProofModalOpen, setIsProofModalOpen] = useState(false);
+
   const handleViewProofClick = () => {
-    const proofReference = window.prompt(
-      "Payment/reference proof code enter karein (minimum 3 characters). Yahan sirf proof code mangha jata hai, personal data nahi.",
-    );
-
-    if (!proofReference || proofReference.trim().length < 3) {
-      window.alert(
-        "Valid proof code required hai. Yahan sirf proof/reference code submit karein.",
-      );
-      return;
-    }
-
-    window.alert(
-      `Proof request "${proofReference.trim()}" receive ho gayi. Owner review queue mein add kar diya gaya hai.`,
-    );
+    setIsProofModalOpen(true);
   };
 
   return (
@@ -218,8 +209,8 @@ export function TheyDidnTBuySection() {
           <div
             className="items-center gap-2 rounded-full border border-white/10 font-bold mb-4 inline-flex [align-items:center] bg-[rgba(255,255,255,0.03)] text-[10px] [font-weight:700] uppercase tracking-widest text-[rgba(255,255,255,0.6)] py-1 px-3 [border-width:1px] border-[rgba(255,255,255,0.1)] rounded-[9999px] [gap:0.5rem] focus-visible:rounded-md"
             style={{
-              opacity: "0",
-              transform: "translateY(10px) translateZ(0px)",
+              opacity: "1",
+              transform: "none",
             }}
           >
             <span className="w-1.5 h-1.5 rounded-full bg-cyan-500 bg-[rgb(6_182_212/var(--tw-bg-opacity,1))] rounded-[9999px] size-[0.375rem] focus-visible:rounded-md" />
@@ -228,8 +219,8 @@ export function TheyDidnTBuySection() {
           <h2
             className="font-bold text-white text-[1.875rem] [font-weight:700] mb-4 leading-9 tracking-tighter text-[rgb(255_255_255/var(--tw-text-opacity,1))] min-[768px]:text-[3rem] min-[768px]:leading-none"
             style={{
-              opacity: "0",
-              transform: "translateY(10px) translateZ(0)",
+              opacity: "1",
+              transform: "none",
             }}
           >
             {"They Didn't Buy Software. "}
@@ -239,8 +230,8 @@ export function TheyDidnTBuySection() {
           <p
             className="mb-8 text-[0.875rem] leading-5 font-light text-[rgba(255,255,255,0.4)] min-[768px]:text-base/6"
             style={{
-              opacity: "0",
-              transform: "translateY(10px) translateZ(0)",
+              opacity: "1",
+              transform: "none",
             }}
           >
             Ratings submitted from inside the app, plus direct messages. Click
@@ -250,8 +241,8 @@ export function TheyDidnTBuySection() {
           <div
             className="flex-wrap items-center rounded-2xl border mb-12 inline-flex [flex-wrap:wrap] [align-items:center] justify-center gap-x-4 gap-y-2 bg-[rgba(255,255,255,0.02)] py-3 px-5 [border-width:1px] border-[rgba(255,255,255,0.06)] [border-radius:1rem] focus-visible:rounded-md"
             style={{
-              opacity: "0",
-              transform: "translateY(10px) translateZ(0)",
+              opacity: "1",
+              transform: "none",
             }}
           >
             <div className="flex items-center gap-2 [display:flex] [align-items:center] [gap:0.5rem]">
@@ -461,6 +452,10 @@ export function TheyDidnTBuySection() {
         <div className="absolute from-black to-transparent z-10 pointer-events-none [position:absolute] left-0 [z-index:10] w-16 bg-[linear-gradient(to_right,var(--tw-gradient-stops))] inset-y-0 min-[768px]:w-32" />
         <div className="absolute from-black to-transparent z-10 pointer-events-none [position:absolute] right-0 [z-index:10] w-16 bg-[linear-gradient(to_left,var(--tw-gradient-stops))] inset-y-0 min-[768px]:w-32" />
       </div>
+      <ProofSubmissionModal
+        isOpen={isProofModalOpen}
+        onClose={() => setIsProofModalOpen(false)}
+      />
     </div>
   );
 }

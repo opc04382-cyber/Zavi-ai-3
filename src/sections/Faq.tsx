@@ -187,7 +187,11 @@ export function Faq() {
                     Failed to load FAQ items: {dynamicFaqError.message}
                   </div>
                 ) : hasDynamicFaqItems ? (
-                  dynamicFaqItems?.map((item, index) => (
+                  dynamicFaqItems?.map(
+                    (
+                      item: { id: string; question: string; answer: string },
+                      index: number,
+                    ) => (
                     <FaqAccordionRow
                       key={item.id}
                       faqToggleId={`faq-q-dynamic-${index}`}

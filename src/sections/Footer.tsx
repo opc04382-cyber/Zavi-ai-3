@@ -1,4 +1,3 @@
-import { WINDOWS_INSTALLER_DOWNLOAD_URL } from "../config/integrations";
 import { drawing } from "../lib/drawings";
 import { triggerWindowsDownload } from "../lib/download";
 
@@ -20,14 +19,14 @@ function FooterLinkItem({ linkHref, linkLabel }: FooterLinkItemProps) {
   );
 }
 
-const downloadHref = WINDOWS_INSTALLER_DOWNLOAD_URL || "#download";
+const downloadHref = "#download";
 
 const productNavLinks: FooterLinkItemProps[] = [
   { linkHref: "#about", linkLabel: "AI Character for PC" },
   { linkHref: "#pricing", linkLabel: "Pricing" },
   { linkHref: "#pricing", linkLabel: "Faizan Service Cloud" },
   { linkHref: downloadHref, linkLabel: "Download" },
-  { linkHref: "#guide", linkLabel: "Releases" },
+  { linkHref: downloadHref, linkLabel: "Releases" },
   { linkHref: "#blog", linkLabel: "Changelog" },
 ];
 
@@ -55,7 +54,7 @@ export function Footer() {
         className="relative z-10 [position:relative] [z-index:10] bg-transparent"
       >
         <div
-          id="download"
+          id="get-started"
           className="[border-top-width:1px] border-[rgba(255,255,255,0.07)]"
         >
           <div className="[width:100%] max-w-6xl mx-auto py-16 px-6 min-[768px]:py-20">
@@ -75,15 +74,7 @@ export function Footer() {
                   href="#download"
                   onClick={(event) => {
                     event.preventDefault();
-                    const didStart = triggerWindowsDownload(
-                      "footer_download_cta",
-                    );
-
-                    if (!didStart) {
-                      window.alert(
-                        "Download start nahi ho paya. Please retry.",
-                      );
-                    }
+                    triggerWindowsDownload("footer_download_cta");
                   }}
                 >
                   <svg

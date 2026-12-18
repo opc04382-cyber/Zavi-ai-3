@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { WINDOWS_INSTALLER_DOWNLOAD_URL } from "../config/integrations";
 import { drawing } from "../lib/drawings";
+import { triggerWindowsDownload } from "../lib/download";
 
 type TopNavLinkProps = {
   navHref: string;
@@ -22,7 +22,7 @@ const topNavLinks: TopNavLinkProps[] = [
   { navHref: "#about", navLabel: "About" },
   { navHref: "#pricing", navLabel: "Pricing" },
   {
-    navHref: WINDOWS_INSTALLER_DOWNLOAD_URL || "#download",
+    navHref: "#download",
     navLabel: "Download",
   },
   { navHref: "#blog", navLabel: "Blog" },
@@ -153,8 +153,12 @@ export function Navbar() {
           ))}
           <a
             className="mt-2 rounded-full bg-white px-4 py-2 text-center text-sm font-semibold text-black"
-            href={WINDOWS_INSTALLER_DOWNLOAD_URL || "#download"}
-            onClick={() => setIsMobileMenuOpen(false)}
+            href="#download"
+            onClick={(event) => {
+              event.preventDefault();
+              setIsMobileMenuOpen(false);
+              triggerWindowsDownload("mobile_nav_download");
+            }}
           >
             Download
           </a>

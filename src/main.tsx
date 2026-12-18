@@ -1,8 +1,11 @@
 import { createRoot } from "react-dom/client";
 import { StrictMode } from "react";
 import { AnimaProvider } from "@animaapp/playground-react-sdk";
+import { ensureAnimaFallback } from "./lib/animaFallback";
 import App from "./App";
 import "./style.css";
+
+ensureAnimaFallback();
 
 function setAttributes(element: Element, attributes: Record<string, string>) {
   for (const [name, value] of Object.entries(attributes)) {

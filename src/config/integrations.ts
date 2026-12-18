@@ -1,12 +1,20 @@
-import { SuperAdminSettings } from "../types/superAdmin";
+import {
+  ReleaseDistributionConfig,
+  SuperAdminSettings,
+} from "../types/superAdmin";
 
 export const SUPER_ADMIN_SETTINGS_STORAGE_KEY =
   "faizan.super-admin.settings.v1";
 
 export const SITE_URL = "https://faizanservice.github.io/faizan-service";
 
-export const WINDOWS_INSTALLER_DOWNLOAD_URL =
-  "https://github.com/faizanservice/faizan-service/releases/latest/download/faizan-service-windows-setup.exe";
+export const DEFAULT_RELEASE_DISTRIBUTION: ReleaseDistributionConfig = {
+  githubOwner: "opc04382-cyber",
+  githubRepo: "Zavi-ai-3",
+  installerAssetName: "Zavi-AI-Setup.exe",
+  appVersion: "1.0.0",
+  releaseChannel: "stable",
+};
 
 export const defaultSuperAdminSettings: SuperAdminSettings = {
   website: {
@@ -27,6 +35,7 @@ export const defaultSuperAdminSettings: SuperAdminSettings = {
       "Payment bhejne ke baad screenshot/proof submit karein. Verification ke baad access activate kiya jayega.",
     adminAccessCode: "faizan-admin-2026",
   },
+  release: DEFAULT_RELEASE_DISTRIBUTION,
   auth: {
     mode: "disconnected",
     provider: "none",

@@ -199,15 +199,7 @@ export function LifetimePlan() {
                         href="#download"
                         onClick={(event) => {
                           event.preventDefault();
-                          const didStart = triggerWindowsDownload(
-                            "pricing_download_cta",
-                          );
-
-                          if (!didStart) {
-                            window.alert(
-                              "Download start nahi ho paya. Please retry.",
-                            );
-                          }
+                          triggerWindowsDownload("pricing_download_cta");
                         }}
                         className="lt-btn group relative flex items-center justify-between w-full rounded-2xl pr-1.5 pl-7 [position:relative] [display:flex] [width:100%] [align-items:center] [justify-content:space-between] py-1.5 [border-radius:1rem] overflow-hidden focus-visible:rounded-md"
                       >
@@ -380,11 +372,7 @@ export function LifetimePlan() {
                 href="#download"
                 onClick={(event) => {
                   event.preventDefault();
-                  const didStart = triggerWindowsDownload("cloud_download_cta");
-
-                  if (!didStart) {
-                    window.alert("Download start nahi ho paya. Please retry.");
-                  }
+                  triggerWindowsDownload("cloud_download_cta");
                 }}
               >
                 <span className="text-white font-bold tracking-tight text-[14px] [font-weight:700] uppercase [letter-spacing:-0.025em] text-[rgb(255_255_255/var(--tw-text-opacity,1))]">

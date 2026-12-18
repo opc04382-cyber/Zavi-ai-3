@@ -1,11 +1,52 @@
 import { useMemo, useState } from "react";
 import { useAuth, useMutation, useQuery } from "@animaapp/playground-react-sdk";
-import { defaultSuperAdminSettings } from "../../config/integrations";
+import {
+  DEFAULT_RELEASE_DISTRIBUTION,
+  defaultSuperAdminSettings,
+  SUPER_ADMIN_SETTINGS_STORAGE_KEY,
+} from "../../config/integrations";
+import {
+  clearReleaseVerificationCache,
+  formatFileSize,
+  type ReleaseVerificationResult,
+  verifyLatestWindowsRelease,
+} from "../../lib/releaseService";
 import {
   Capability,
+  PurchaseProofRecord,
   PurchaseProofStatus,
+  ReleaseDistributionConfig,
   SuperAdminSettings,
 } from "../../types/superAdmin";
+
+function loadStoredSettings(): SuperAdminSettings {
+  try {
+    const raw = window.localStorage.getItem(SUPER_ADMIN_SETTINGS_STORAGE_KEY);
+    if (!raw) {
+      return defaultSuperAdminSettings;
+    }
+    const parsed = JSON.parse(raw) as Partial<SuperAdminSettings>;
+    return {
+      ...defaultSuperAdminSettings,
+      ...parsed,
+      website: {
+        ...defaultSuperAdminSettings.website,
+        ...parsed.website,
+      },
+      ownerControl: {
+        ...defaultSuperAdminSettings.ownerControl,
+        ...parsed.ownerControl,
+      },
+      release: {
+        ...DEFAULT_RELEASE_DISTRIBUTION,
+        ...parsed.release,
+      },
+      roles: parsed.roles ?? defaultSuperAdminSettings.roles,
+    };
+  } catch {
+    return defaultSuperAdminSettings;
+  }
+}
 
 type SuperAdminPanelProps = {
   onExit: () => void;
@@ -31,7 +72,7 @@ const purchaseProofStatusStyles: Record<PurchaseProofStatus, string> = {
 
 export function SuperAdminPanel({ onExit }: SuperAdminPanelProps) {
   const [settings, setSettings] = useState<SuperAdminSettings>(
-    defaultSuperAdminSettings,
+    loadStoredSettings,
   );
   const [notice, setNotice] = useState(
     "Connected with Anima Playground SDK for auth and data.",
@@ -40,6 +81,9 @@ export function SuperAdminPanel({ onExit }: SuperAdminPanelProps) {
   const [ownerVerificationError, setOwnerVerificationError] = useState("");
   const [isOwnerVerified, setIsOwnerVerified] = useState(false);
   const [proofNotes, setProofNotes] = useState<ProofNoteMap>({});
+  const [releaseCheckResult, setReleaseCheckResult] =
+    useState<ReleaseVerificationResult | null>(null);
+  const [isCheckingRelease, setIsCheckingRelease] = useState(false);
 
   const {
     user,
@@ -117,12 +161,28 @@ export function SuperAdminPanel({ onExit }: SuperAdminPanelProps) {
   };
 
   const saveSettingsLocally = () => {
-    setNotice("Settings updated in current session state.");
+    try {
+      window.localStorage.setItem(
+        SUPER_ADMIN_SETTINGS_STORAGE_KEY,
+        JSON.stringify(settings),
+      );
+      clearReleaseVerificationCache();
+      setNotice("Settings saved locally and persisted across restarts.");
+    } catch {
+      setNotice("Failed to persist settings in local storage.");
+    }
   };
 
   const resetToDefaults = () => {
     setSettings(defaultSuperAdminSettings);
-    setNotice("Session settings reset to defaults.");
+    try {
+      window.localStorage.removeItem(SUPER_ADMIN_SETTINGS_STORAGE_KEY);
+    } catch {
+      // Ignore storage errors
+    }
+    clearReleaseVerificationCache();
+    setReleaseCheckResult(null);
+    setNotice("Settings reset to defaults.");
   };
 
   const exportJson = () => {
@@ -183,6 +243,40 @@ export function SuperAdminPanel({ onExit }: SuperAdminPanelProps) {
         [key]: value,
       },
     }));
+  };
+
+  const updateReleaseConfig = (
+    key: keyof ReleaseDistributionConfig,
+    value: string,
+  ) => {
+    setSettings((prev) => ({
+      ...prev,
+      release: {
+        ...(prev.release ?? DEFAULT_RELEASE_DISTRIBUTION),
+        [key]: value,
+      },
+    }));
+  };
+
+  const verifyLiveGitHubRelease = async () => {
+    setIsCheckingRelease(true);
+    try {
+      window.localStorage.setItem(
+        SUPER_ADMIN_SETTINGS_STORAGE_KEY,
+        JSON.stringify(settings),
+      );
+      clearReleaseVerificationCache();
+    } catch {
+      // Ignore storage errors
+    }
+    const result = await verifyLatestWindowsRelease(true);
+    setReleaseCheckResult(result);
+    setIsCheckingRelease(false);
+    setNotice(
+      result.status === "verified"
+        ? `Verified live installer: ${result.assetName} (${result.version}).`
+        : `Release verification: ${result.reason}`,
+    );
   };
 
   const updateProofStatus = async (
@@ -265,7 +359,13 @@ export function SuperAdminPanel({ onExit }: SuperAdminPanelProps) {
   if (!isOwnerVerified) {
     return (
       <div className="min-h-screen bg-black text-white px-4 py-8 md:px-8">
-        <div className="max-w-lg mx-auto rounded-3xl border border-white/10 bg-white/[0.03] p-6 md:p-8 backdrop-blur-sm space-y-4">
+        <form
+          onSubmit={(event) => {
+            event.preventDefault();
+            handleOwnerVerification();
+          }}
+          className="max-w-lg mx-auto rounded-3xl border border-white/10 bg-white/[0.03] p-6 md:p-8 backdrop-blur-sm space-y-4"
+        >
           <p className="text-xs uppercase tracking-[0.2em] text-gray-400">
             Owner Verification
           </p>
@@ -297,8 +397,7 @@ export function SuperAdminPanel({ onExit }: SuperAdminPanelProps) {
 
           <div className="flex flex-wrap gap-2 pt-1">
             <button
-              type="button"
-              onClick={handleOwnerVerification}
+              type="submit"
               className="px-4 py-2 rounded-full bg-white text-black font-semibold text-sm hover:bg-gray-100 transition-colors"
             >
               Verify
@@ -318,7 +417,7 @@ export function SuperAdminPanel({ onExit }: SuperAdminPanelProps) {
               Back to Site
             </button>
           </div>
-        </div>
+        </form>
       </div>
     );
   }
@@ -486,6 +585,117 @@ export function SuperAdminPanel({ onExit }: SuperAdminPanelProps) {
         </section>
 
         <section className="rounded-3xl border border-white/10 bg-white/[0.02] p-5 md:p-7 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 className="text-lg font-semibold">
+                Windows Distribution &amp; GitHub Releases
+              </h2>
+              <p className="text-xs text-gray-400 mt-1">
+                Configure the GitHub repository hosting Zavi-AI-Setup.exe. The
+                official download page only exposes direct download links after
+                live release verification succeeds.
+              </p>
+            </div>
+            <button
+              type="button"
+              disabled={isCheckingRelease}
+              onClick={() => void verifyLiveGitHubRelease()}
+              className="px-4 py-2 rounded-full bg-white text-black font-semibold text-xs hover:bg-gray-100 transition-colors disabled:opacity-60"
+            >
+              {isCheckingRelease
+                ? "Verifying..."
+                : "Verify Live GitHub Release"}
+            </button>
+          </div>
+
+          <div className="grid gap-4 md:grid-cols-2">
+            <label className="space-y-2 text-sm">
+              <span className="text-gray-300">GitHub Owner / Organization</span>
+              <input
+                value={
+                  settings.release?.githubOwner ??
+                  DEFAULT_RELEASE_DISTRIBUTION.githubOwner
+                }
+                onChange={(event) =>
+                  updateReleaseConfig("githubOwner", event.target.value)
+                }
+                className="w-full rounded-xl bg-black/40 border border-white/15 px-3 py-2"
+              />
+            </label>
+            <label className="space-y-2 text-sm">
+              <span className="text-gray-300">GitHub Repository Name</span>
+              <input
+                value={
+                  settings.release?.githubRepo ??
+                  DEFAULT_RELEASE_DISTRIBUTION.githubRepo
+                }
+                onChange={(event) =>
+                  updateReleaseConfig("githubRepo", event.target.value)
+                }
+                className="w-full rounded-xl bg-black/40 border border-white/15 px-3 py-2"
+              />
+            </label>
+            <label className="space-y-2 text-sm">
+              <span className="text-gray-300">Installer Asset Filename</span>
+              <input
+                value={
+                  settings.release?.installerAssetName ??
+                  DEFAULT_RELEASE_DISTRIBUTION.installerAssetName
+                }
+                onChange={(event) =>
+                  updateReleaseConfig("installerAssetName", event.target.value)
+                }
+                className="w-full rounded-xl bg-black/40 border border-white/15 px-3 py-2"
+              />
+            </label>
+            <label className="space-y-2 text-sm">
+              <span className="text-gray-300">App Version</span>
+              <input
+                value={
+                  settings.release?.appVersion ??
+                  DEFAULT_RELEASE_DISTRIBUTION.appVersion
+                }
+                onChange={(event) =>
+                  updateReleaseConfig("appVersion", event.target.value)
+                }
+                className="w-full rounded-xl bg-black/40 border border-white/15 px-3 py-2"
+              />
+            </label>
+          </div>
+
+          {releaseCheckResult ? (
+            <div
+              className={`rounded-2xl border p-4 text-xs space-y-1 ${
+                releaseCheckResult.status === "verified"
+                  ? "border-emerald-400/30 bg-emerald-500/10 text-emerald-100"
+                  : "border-amber-400/30 bg-amber-500/10 text-amber-100"
+              }`}
+            >
+              {releaseCheckResult.status === "verified" ? (
+                <>
+                  <p className="font-semibold">
+                    Verified Release: {releaseCheckResult.version} ·{" "}
+                    {releaseCheckResult.assetName} (
+                    {formatFileSize(releaseCheckResult.assetSizeBytes)})
+                  </p>
+                  <p className="break-all opacity-90">
+                    URL: {releaseCheckResult.downloadUrl}
+                  </p>
+                </>
+              ) : (
+                <>
+                  <p className="font-semibold">
+                    Not Published ({releaseCheckResult.owner}/
+                    {releaseCheckResult.repo})
+                  </p>
+                  <p>{releaseCheckResult.reason}</p>
+                </>
+              )}
+            </div>
+          ) : null}
+        </section>
+
+        <section className="rounded-3xl border border-white/10 bg-white/[0.02] p-5 md:p-7 space-y-4">
           <h2 className="text-lg font-semibold">Role & Permission Control</h2>
           <div className="space-y-4">
             {settings.roles.map((role, roleIndex) => (
@@ -543,7 +753,7 @@ export function SuperAdminPanel({ onExit }: SuperAdminPanelProps) {
             </p>
           ) : (
             <div className="space-y-3">
-              {purchaseProofs?.map((proof) => {
+              {purchaseProofs?.map((proof: PurchaseProofRecord) => {
                 const status =
                   (proof.status as PurchaseProofStatus) || "pending";
                 const ownerNote = proofNotes[proof.id] ?? proof.ownerNote ?? "";

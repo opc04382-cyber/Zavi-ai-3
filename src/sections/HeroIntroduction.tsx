@@ -41,6 +41,7 @@ export function HeroIntroduction() {
                     src="https://stonicai.com/assets/her-waves-960-CFQY8AUe.mp4"
                     poster="https://c.animaapp.com/G0RbcNMVWNijjyBLyloJQQ/assets/her-waves-ylpSr2Zz.webp"
                     loop
+                    muted
                     playsInline
                     preload="auto"
                     aria-hidden="true"
@@ -84,11 +85,7 @@ export function HeroIntroduction() {
                 href="#download"
                 onClick={(event) => {
                   event.preventDefault();
-                  const didStart = triggerWindowsDownload("hero_download_cta");
-
-                  if (!didStart) {
-                    window.alert("Download start nahi ho paya. Please retry.");
-                  }
+                  triggerWindowsDownload("hero_download_cta");
                 }}
               >
                 Download for Windows

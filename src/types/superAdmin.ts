@@ -90,9 +90,18 @@ export type OwnerControlSettings = {
   adminAccessCode: string;
 };
 
+export type ReleaseDistributionConfig = {
+  githubOwner: string;
+  githubRepo: string;
+  installerAssetName: string;
+  appVersion: string;
+  releaseChannel: "stable";
+};
+
 export type SuperAdminSettings = {
   website: WebsiteSettings;
   ownerControl: OwnerControlSettings;
+  release?: ReleaseDistributionConfig;
   auth: AuthIntegrationConfig;
   database: DatabaseIntegrationConfig;
   api: ApiIntegrationConfig;

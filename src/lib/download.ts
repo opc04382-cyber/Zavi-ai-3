@@ -1,47 +1,87 @@
-import { WINDOWS_INSTALLER_DOWNLOAD_URL } from "../config/integrations";
+import { notifyApp } from "./notify";
+import { verifyLatestWindowsRelease } from "./releaseService";
 
-const FALLBACK_GUIDE_FILE_NAME = "faizan-service-windows-setup.txt";
+const AUTO_DOWNLOAD_FLAG_KEY = "zavi.download.autoStartPending";
 
-function triggerFallbackGuideDownload() {
-  const fileBody = [
-    "Faizan Service - Windows Download Package",
-    "Version: Gen 3",
-    "",
-    "Installer abhi configure nahi hua.",
-    "Agar .exe required ho to owner support se contact karein.",
-    "",
-    "Support Email: support@faizanservice.com",
-    "WhatsApp Channel: https://whatsapp.com/channel/0029Vb7xmNY9WtBy6r5igW0y",
-    "",
-    "Steps:",
-    "1) Is file ko save karein.",
-    "2) Support se latest installer link request karein.",
-    "3) Installer run karke setup complete karein.",
-  ].join("\n");
+export function consumeAutoDownloadFlag(): boolean {
+  try {
+    const pending = window.sessionStorage.getItem(AUTO_DOWNLOAD_FLAG_KEY);
+    if (pending === "1") {
+      window.sessionStorage.removeItem(AUTO_DOWNLOAD_FLAG_KEY);
+      return true;
+    }
+  } catch {
+    // Ignore storage errors
+  }
+  return false;
+}
 
-  const blob = new Blob([fileBody], { type: "text/plain;charset=utf-8" });
-  const objectUrl = URL.createObjectURL(blob);
+export function startVerifiedInstallerDownload(
+  downloadUrl: string,
+  fileName: string,
+): boolean {
+  try {
+    if (!downloadUrl.startsWith("https://")) {
+      notifyApp("Download URL could not be verified.", "error");
+      return false;
+    }
 
-  const anchor = document.createElement("a");
-  anchor.href = objectUrl;
-  anchor.download = FALLBACK_GUIDE_FILE_NAME;
+    if (window.zaviDesktop?.isDesktop) {
+      void window.zaviDesktop.openExternal(downloadUrl);
+      notifyApp(`Opening ${fileName} download in your browser...`, "info");
+      return true;
+    }
 
-  document.body.appendChild(anchor);
-  anchor.click();
-  document.body.removeChild(anchor);
-  URL.revokeObjectURL(objectUrl);
+    const link = document.createElement("a");
+    link.href = downloadUrl;
+    link.download = fileName;
+    link.rel = "noopener noreferrer";
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+
+    notifyApp(`Downloading ${fileName} for Windows (64-bit)...`, "success");
+    return true;
+  } catch {
+    notifyApp("Download could not start. Please retry.", "error");
+    return false;
+  }
 }
 
 export function triggerWindowsDownload(_source: string): boolean {
   try {
-    if (WINDOWS_INSTALLER_DOWNLOAD_URL) {
-      window.location.href = WINDOWS_INSTALLER_DOWNLOAD_URL;
+    if (window.zaviDesktop?.isDesktop) {
+      notifyApp(
+        `Zavi AI Desktop v${window.zaviDesktop.appVersion} is installed and running on Windows.`,
+        "success",
+      );
       return true;
     }
 
-    triggerFallbackGuideDownload();
+    try {
+      window.sessionStorage.setItem(AUTO_DOWNLOAD_FLAG_KEY, "1");
+    } catch {
+      // Ignore storage errors
+    }
+
+    if (window.location.hash !== "#download") {
+      window.location.hash = "#download";
+    } else {
+      void verifyLatestWindowsRelease(true).then((result) => {
+        if (result.status === "verified") {
+          startVerifiedInstallerDownload(result.downloadUrl, result.assetName);
+        } else {
+          notifyApp(
+            "Official Windows installer is awaiting release verification.",
+            "info",
+          );
+        }
+      });
+    }
+
     return true;
   } catch {
+    notifyApp("Unable to open the download page. Please retry.", "error");
     return false;
   }
 }

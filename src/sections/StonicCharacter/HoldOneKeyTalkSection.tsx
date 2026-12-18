@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from "react";
 import { drawing } from "../../lib/drawings";
 import {
   FeatureListItem,
@@ -163,6 +164,69 @@ const altAndArrowKeycaps: HoldKeycapCellProps[] = [
 ];
 
 export function HoldOneKeyTalkSection() {
+  const [isHoldingTalk, setIsHoldingTalk] = useState(false);
+  const [notchMessage, setNotchMessage] = useState("");
+  const clearTimerRef = useRef<number | null>(null);
+
+  const startTalk = () => {
+    if (clearTimerRef.current !== null) {
+      window.clearTimeout(clearTimerRef.current);
+      clearTimerRef.current = null;
+    }
+    setIsHoldingTalk(true);
+    setNotchMessage("Listening...");
+  };
+
+  const stopTalk = () => {
+    setIsHoldingTalk((currentlyHolding) => {
+      if (!currentlyHolding) {
+        return false;
+      }
+      setNotchMessage("Zavi AI: Ready on your PC.");
+      clearTimerRef.current = window.setTimeout(() => {
+        setNotchMessage("");
+        clearTimerRef.current = null;
+      }, 2600);
+      return false;
+    });
+  };
+
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.repeat) return;
+      const target = event.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === "INPUT" ||
+          target.tagName === "TEXTAREA" ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
+      if (event.code === "Backquote" || event.key === "`") {
+        startTalk();
+      }
+    };
+
+    const onKeyUp = (event: KeyboardEvent) => {
+      if (event.code === "Backquote" || event.key === "`") {
+        stopTalk();
+      }
+    };
+
+    window.addEventListener("keydown", onKeyDown);
+    window.addEventListener("keyup", onKeyUp);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("keyup", onKeyUp);
+      if (clearTimerRef.current !== null) {
+        window.clearTimeout(clearTimerRef.current);
+      }
+    };
+  }, []);
+
+  const isNotchExpanded = isHoldingTalk || notchMessage.length > 0;
+
   return (
     <div className="relative z-10 px-4 [position:relative] [z-index:10] py-20 [padding-inline:1rem] min-[768px]:py-32">
       <div className="grid items-center [display:grid] max-w-6xl grid-cols-[repeat(1,minmax(0px,1fr))] [align-items:center] mx-auto gap-10 min-[1024px]:grid-cols-[repeat(2,minmax(0px,1fr))] min-[1024px]:gap-16">
@@ -234,11 +298,19 @@ export function HoldOneKeyTalkSection() {
                   <span className="h-[46%] w-[3.2%] bg-[rgba(255,255,255,0.12)] rounded-[3px] focus-visible:rounded-md" />
                   <span className="absolute rounded-full [position:absolute] right-[3%] h-[24%] w-[7%] bg-[rgba(255,255,255,0.12)] rounded-[9999px] focus-visible:rounded-md" />
                 </div>
-                <div className="absolute -translate-x-1/2 border bg-black transition-all border-white/10 [border-top-width:0px] [border-bottom-width:1px] [position:absolute] left-[50%] top-0 z-20 h-1.25 w-14.5 bg-[rgb(0_0_0/var(--tw-bg-opacity,1))] [transition-property:all] ease-[cubic-bezier(0.32,0.72,0,1)] duration-[0.42s] [border-inline-width:1px] border-[rgba(255,255,255,0.1)] rounded-b-[6px] overflow-hidden focus-visible:rounded-b-[6px] [@media(prefers-reduced-motion:reduce)]:duration-[0.01ms]!">
-                  <div className="flex items-center gap-2 [display:flex] h-7.5 [align-items:center] opacity-[0] [transition-property:opacity] ease-in-out duration-200 px-0.75 [gap:0.5rem] [@media(prefers-reduced-motion:reduce)]:duration-[0.01ms]!">
+                <div
+                  className={`absolute -translate-x-1/2 border bg-black transition-all border-white/10 [border-top-width:0px] [border-bottom-width:1px] [position:absolute] left-[50%] top-0 z-20 ${
+                    isNotchExpanded ? "h-7.5 w-44" : "h-1.25 w-14.5"
+                  } bg-[rgb(0_0_0/var(--tw-bg-opacity,1))] [transition-property:all] ease-[cubic-bezier(0.32,0.72,0,1)] duration-[0.42s] [border-inline-width:1px] border-[rgba(255,255,255,0.1)] rounded-b-[6px] overflow-hidden focus-visible:rounded-b-[6px] [@media(prefers-reduced-motion:reduce)]:duration-[0.01ms]!`}
+                >
+                  <div
+                    className={`flex items-center gap-2 [display:flex] h-7.5 [align-items:center] ${
+                      isNotchExpanded ? "opacity-[1]" : "opacity-[0]"
+                    } [transition-property:opacity] ease-in-out duration-200 px-1.5 [gap:0.5rem] [@media(prefers-reduced-motion:reduce)]:duration-[0.01ms]!`}
+                  >
                     <span
                       aria-hidden="true"
-                      className="rounded-full bg-[#03141b] shadow-[0_0_0_1.5px_rgba(0,229,255,0.5)] shrink-0 bg-[rgb(3_20_27/var(--tw-bg-opacity,1))] bg-no-repeat [box-shadow:var(--tw-ring-offset-shadow,0_0_#0000),var(--tw-ring-shadow,0_0_#0000),var(--tw-shadow)] [filter:brightness(1.45)_saturate(1.1)] rounded-[9999px] size-[1.5rem] focus-visible:rounded-md"
+                      className="rounded-full bg-[#03141b] shadow-[0_0_0_1.5px_rgba(0,229,255,0.5)] shrink-0 bg-[rgb(3_20_27/var(--tw-bg-opacity,1))] bg-no-repeat [box-shadow:var(--tw-ring-offset-shadow,0_0_#0000),var(--tw-ring-shadow,0_0_#0000),var(--tw-shadow)] [filter:brightness(1.45)_saturate(1.1)] rounded-[9999px] size-[1.25rem] focus-visible:rounded-md"
                       style={{
                         backgroundImage:
                           'url("https://c.animaapp.com/G0RbcNMVWNijjyBLyloJQQ/assets/her-waves-ylpSr2Zz.webp")',
@@ -246,7 +318,9 @@ export function HoldOneKeyTalkSection() {
                         backgroundPosition: "-8px 100%",
                       }}
                     />
-                    <span className="min-w-0 [min-width:0px] flex-[1_1_0%] text-ellipsis whitespace-nowrap text-[10.5px] font-medium leading-4 text-[rgba(255,255,255,0.85)] overflow-hidden min-[640px]:text-[11px]" />
+                    <span className="min-w-0 [min-width:0px] flex-[1_1_0%] text-ellipsis whitespace-nowrap text-[10.5px] font-medium leading-4 text-[rgba(255,255,255,0.85)] overflow-hidden min-[640px]:text-[11px]">
+                      {notchMessage || "Ready"}
+                    </span>
                     <span className="grid place-items-center rounded-full [display:grid] shrink-0 [place-items:center] text-[rgba(255,255,255,0.55)] rounded-[9999px] size-[1.5rem] focus-visible:rounded-md">
                       <svg
                         xmlns="http://www.w3.org/2000/svg"
@@ -279,13 +353,23 @@ export function HoldOneKeyTalkSection() {
                   ))}
                 </div>
                 <div className="flex [display:flex] gap-0.75 min-[640px]:gap-1">
-                  <span
+                  <button
+                    type="button"
                     data-l2c-css=""
-                    className="ta-key relative grid min-w-0 place-items-center rounded-[4px] border leading-none h-[19px] text-[7.5px] sm:h-[25px] sm:text-[9px] z-10 cursor-pointer touch-none font-mono !text-[11px] sm:!text-[14px] border-cyan-300/45 bg-[#121a20] text-white/90 ta-key-hint"
+                    onPointerDown={startTalk}
+                    onPointerUp={stopTalk}
+                    onPointerLeave={stopTalk}
+                    onPointerCancel={stopTalk}
+                    aria-label="Hold to test push-to-talk key"
+                    className={`ta-key relative grid min-w-0 place-items-center rounded-[4px] border leading-none h-[19px] text-[7.5px] sm:h-[25px] sm:text-[9px] z-10 cursor-pointer touch-none font-mono !text-[11px] sm:!text-[14px] ${
+                      isHoldingTalk
+                        ? "border-cyan-300 bg-cyan-400/25 text-white scale-95"
+                        : "border-cyan-300/45 bg-[#121a20] text-white/90 ta-key-hint"
+                    }`}
                     style={{ flex: "1 1 0" }}
                   >
                     `
-                  </span>
+                  </button>
                   {numericRowKeycaps.map((item, index) => (
                     <HoldKeycapCell key={index} {...item} />
                   ))}
