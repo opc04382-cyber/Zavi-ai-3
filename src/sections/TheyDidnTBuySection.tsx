@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { drawing } from "../lib/drawings";
 import {
   VerifiedUserFeatureCard,
@@ -15,6 +15,10 @@ import {
   type VerifiedUserFeatureHighlightProps,
 } from "../components/VerifiedUserFeatureHighlight";
 import { ProofSubmissionModal } from "../components/ProofSubmissionModal";
+import { useFirebase } from "../contexts/FirebaseContext";
+import { listApprovedReviews, submitReview } from "../lib/dataService";
+import { notifyApp } from "../lib/notify";
+import type { AppReview } from "../types/ecosystem";
 
 type RatingsStarsInlineProps = {
   href: string;
@@ -191,10 +195,59 @@ const voiceNoteQuoteCards: VerifiedUserFeatureHighlightProps[] = [
 ];
 
 export function TheyDidnTBuySection() {
+  const { user, isVerified, openAuthModal } = useFirebase();
   const [isProofModalOpen, setIsProofModalOpen] = useState(false);
+  const [isReviewModalOpen, setIsReviewModalOpen] = useState(false);
+  const [approvedReviews, setApprovedReviews] = useState<AppReview[]>([]);
+  const [reviewName, setReviewName] = useState("");
+  const [reviewRating, setReviewRating] = useState(5);
+  const [reviewQuote, setReviewQuote] = useState("");
+  const [reviewBusy, setReviewBusy] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    void listApprovedReviews()
+      .then((rows) => {
+        if (active) setApprovedReviews(rows);
+      })
+      .catch(() => {
+        // fallback cleanly
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const handleViewProofClick = () => {
     setIsProofModalOpen(true);
+  };
+
+  const handleReviewSubmit = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (!user || !isVerified) {
+      openAuthModal("signin");
+      return;
+    }
+    if (reviewQuote.trim().length < 5) {
+      notifyApp("Please enter a short review (at least 5 characters).", "error");
+      return;
+    }
+    setReviewBusy(true);
+    try {
+      await submitReview(user.uid, {
+        authorName: reviewName.trim() || user.displayName || "Verified User",
+        platformLabel: "Windows · Faizan Service",
+        rating: reviewRating,
+        quote: reviewQuote.trim(),
+      });
+      setReviewQuote("");
+      setIsReviewModalOpen(false);
+      notifyApp("Thank you! Your review is pending owner moderation.", "success");
+    } catch {
+      notifyApp("Could not submit review right now.", "error");
+    } finally {
+      setReviewBusy(false);
+    }
   };
 
   return (
@@ -202,42 +255,67 @@ export function TheyDidnTBuySection() {
       id="blog"
       className="relative [position:relative] bg-transparent pb-20 pt-16 overflow-hidden min-[768px]:pb-32 min-[768px]:pt-24"
     >
-      <div className="absolute [position:absolute] left-0 top-0" />{" "}
-      <div className="absolute w-full from-transparent via-cyan-500/20 to-transparent [position:absolute] left-0 top-0 h-px [width:100%] bg-[linear-gradient(to_right,var(--tw-gradient-stops))]" />
+      <div id="reviews" className="absolute [position:absolute] left-0 top-0" />{" "}
+      <div className="absolute w-full from-transparent via-[#00BFFF]/30 to-transparent [position:absolute] left-0 top-0 h-px [width:100%] bg-[linear-gradient(to_right,var(--tw-gradient-stops))]" />
       <section className="px-4 [width:100%] mb-10 mx-auto [padding-inline:1rem] min-[640px]:max-w-160 min-[768px]:max-w-3xl min-[768px]:mb-16 min-[1024px]:max-w-5xl min-[1280px]:max-w-7xl min-[1536px]:max-w-384">
         <div className="text-center">
           <div
-            className="items-center gap-2 rounded-full border border-white/10 font-bold mb-4 inline-flex [align-items:center] bg-[rgba(255,255,255,0.03)] text-[10px] [font-weight:700] uppercase tracking-widest text-[rgba(255,255,255,0.6)] py-1 px-3 [border-width:1px] border-[rgba(255,255,255,0.1)] rounded-[9999px] [gap:0.5rem] focus-visible:rounded-md"
-            style={{
-              opacity: "1",
-              transform: "none",
-            }}
+            className="items-center gap-2 rounded-full border border-[#8DC63F]/25 font-bold mb-4 inline-flex [align-items:center] bg-[#8DC63F]/10 text-[10px] uppercase tracking-widest text-[#8DC63F] py-1 px-3"
           >
-            <span className="w-1.5 h-1.5 rounded-full bg-cyan-500 bg-[rgb(6_182_212/var(--tw-bg-opacity,1))] rounded-[9999px] size-[0.375rem] focus-visible:rounded-md" />
-            FROM PEOPLE WHO RUN IT
+            <span className="w-1.5 h-1.5 rounded-full bg-[#00BFFF]" />
+            BLOG &amp; COMMUNITY REVIEWS
           </div>
           <h2
-            className="font-bold text-white text-[1.875rem] [font-weight:700] mb-4 leading-9 tracking-tighter text-[rgb(255_255_255/var(--tw-text-opacity,1))] min-[768px]:text-[3rem] min-[768px]:leading-none"
-            style={{
-              opacity: "1",
-              transform: "none",
-            }}
+            className="font-bold text-white text-[1.875rem] mb-4 leading-9 tracking-tighter min-[768px]:text-[3rem] min-[768px]:leading-none"
           >
             {"They Didn't Buy Software. "}
             <br className="hidden min-[768px]:block" />
             {" They Lived It."}
           </h2>
           <p
-            className="mb-8 text-[0.875rem] leading-5 font-light text-[rgba(255,255,255,0.4)] min-[768px]:text-base/6"
-            style={{
-              opacity: "1",
-              transform: "none",
-            }}
+            className="mb-6 text-[0.875rem] leading-5 font-light text-[#C0C0C0] min-[768px]:text-base/6"
           >
-            Ratings submitted from inside the app, plus direct messages. Click
-            "View Proof" to see the original screens. Is step mein personal info
-            nahi, sirf proof/reference code use hota hai.
+            Ratings submitted from inside Faizan Service, plus community reviews. Click
+            &ldquo;View Proof&rdquo; or share your own review.
           </p>
+          <div className="mb-6 flex justify-center">
+            <button
+              type="button"
+              onClick={() => {
+                if (!user) {
+                  openAuthModal("signin");
+                  return;
+                }
+                setIsReviewModalOpen(true);
+              }}
+              className="rounded-full border border-[#8DC63F]/40 bg-[#8DC63F]/10 px-5 py-2 text-xs font-semibold text-[#8DC63F] hover:bg-[#8DC63F]/20 transition-colors"
+            >
+              Write a Community Review
+            </button>
+          </div>
+          {approvedReviews.length > 0 ? (
+            <div className="mb-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 text-left">
+              {approvedReviews.slice(0, 6).map((rev) => (
+                <div
+                  key={rev.id}
+                  className="rounded-2xl border border-[#8DC63F]/20 bg-[#0A0A0A] p-4 space-y-2"
+                >
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="font-semibold text-white">
+                      {rev.authorName}
+                    </span>
+                    <span className="text-amber-400">
+                      {"★".repeat(rev.rating)}
+                    </span>
+                  </div>
+                  <p className="text-xs italic text-[#C0C0C0] leading-relaxed">
+                    &ldquo;{rev.quote}&rdquo;
+                  </p>
+                  <p className="text-[10px] text-gray-500">{rev.platformLabel}</p>
+                </div>
+              ))}
+            </div>
+          ) : null}
           <div
             className="flex-wrap items-center rounded-2xl border mb-12 inline-flex [flex-wrap:wrap] [align-items:center] justify-center gap-x-4 gap-y-2 bg-[rgba(255,255,255,0.02)] py-3 px-5 [border-width:1px] border-[rgba(255,255,255,0.06)] [border-radius:1rem] focus-visible:rounded-md"
             style={{
@@ -456,6 +534,82 @@ export function TheyDidnTBuySection() {
         isOpen={isProofModalOpen}
         onClose={() => setIsProofModalOpen(false)}
       />
+
+      {isReviewModalOpen ? (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="review-modal-title"
+          className="fixed inset-0 z-[210] flex items-center justify-center bg-black/80 p-4 backdrop-blur-md"
+        >
+          <form
+            onSubmit={(e) => void handleReviewSubmit(e)}
+            className="w-full max-w-md rounded-3xl border border-[#8DC63F]/30 bg-[#070b09] p-6 text-white space-y-4 shadow-2xl"
+          >
+            <div className="flex items-center justify-between">
+              <h3 id="review-modal-title" className="text-lg font-semibold">
+                Share Your Experience
+              </h3>
+              <button
+                type="button"
+                onClick={() => setIsReviewModalOpen(false)}
+                className="rounded-full border border-white/15 px-2.5 py-1 text-xs text-gray-300"
+              >
+                ✕
+              </button>
+            </div>
+            <label className="block space-y-1 text-xs">
+              <span className="text-[#C0C0C0]">Your Name</span>
+              <input
+                type="text"
+                value={reviewName}
+                onChange={(e) => setReviewName(e.target.value)}
+                placeholder="Your display name"
+                className="w-full rounded-xl border border-white/15 bg-black/60 px-3 py-2 text-sm text-white"
+              />
+            </label>
+            <label className="block space-y-1 text-xs">
+              <span className="text-[#C0C0C0]">Star Rating</span>
+              <select
+                value={reviewRating}
+                onChange={(e) => setReviewRating(Number(e.target.value))}
+                className="w-full rounded-xl border border-white/15 bg-black/60 px-3 py-2 text-sm text-white"
+              >
+                <option value={5}>5 Stars — Excellent</option>
+                <option value={4}>4 Stars — Very Good</option>
+                <option value={3}>3 Stars — Good</option>
+              </select>
+            </label>
+            <label className="block space-y-1 text-xs">
+              <span className="text-[#C0C0C0]">Review</span>
+              <textarea
+                rows={4}
+                required
+                value={reviewQuote}
+                onChange={(e) => setReviewQuote(e.target.value)}
+                placeholder="Tell the community how Faizan Service helps you..."
+                className="w-full rounded-xl border border-white/15 bg-black/60 px-3 py-2 text-sm text-white"
+              />
+            </label>
+            <div className="flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setIsReviewModalOpen(false)}
+                className="rounded-full border border-white/20 px-4 py-2 text-xs text-gray-200"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                disabled={reviewBusy}
+                className="rounded-full bg-[#8DC63F] px-5 py-2 text-xs font-semibold text-black hover:bg-[#00A651] hover:text-white"
+              >
+                {reviewBusy ? "Submitting..." : "Submit Review"}
+              </button>
+            </div>
+          </form>
+        </div>
+      ) : null}
     </div>
   );
 }

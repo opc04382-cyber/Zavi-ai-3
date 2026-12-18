@@ -403,8 +403,8 @@ export function LifetimePlan() {
               "Current price configuration is set to FREE and can be updated later through admin-managed pricing settings. "
             }
             <a
-              className="text-gray-400 hover:text-white text-[rgb(156_163_175/var(--tw-text-opacity,1))] underline underline-offset-2 hover:text-[rgb(255_255_255/var(--tw-text-opacity,1))]"
-              href="#contact"
+              className="text-gray-400 hover:text-white underline underline-offset-2"
+              href="#terms"
             >
               Full terms
             </a>

@@ -58,7 +58,7 @@ export function HeroIntroduction() {
               style={{ animationDelay: "0.1s" }}
             >
               {"It's an"} <br className="hidden min-[1024px]:block" />
-              <span className="from-[#effdff] via-[#a6ecf5] to-[#58cfe0] bg-[linear-gradient(to_right,var(--tw-gradient-stops))] bg-clip-text">
+              <span className="from-[#8DC63F] via-[#00A651] to-[#00BFFF] bg-[linear-gradient(to_right,var(--tw-gradient-stops))] bg-clip-text">
                 {"emotional "}
                 <br className="min-[640px]:hidden" />
                 character
@@ -69,7 +69,7 @@ export function HeroIntroduction() {
               the system.
             </h1>
             <p
-              className="text-[#a1a1a6] [animation:0.9s_cubic-bezier(0.16,1,0.3,1)_0s_1_normal_both_running_hero-rise] mb-6 text-[1rem] leading-relaxed text-[rgb(161_161_166/var(--tw-text-opacity,1))] mx-auto min-[1024px]:mb-9 min-[1024px]:text-[1.2rem] min-[1024px]:mx-0 min-[768px]:mb-8 [@media(prefers-reduced-motion:reduce)]:[animation-duration:0.01ms]! [@media(prefers-reduced-motion:reduce)]:[animation-iteration-count:1]! min-[768px]:text-lg/7"
+              className="text-[#C0C0C0] [animation:0.9s_cubic-bezier(0.16,1,0.3,1)_0s_1_normal_both_running_hero-rise] mb-6 text-[1rem] leading-relaxed mx-auto min-[1024px]:mb-9 min-[1024px]:text-[1.2rem] min-[1024px]:mx-0 min-[768px]:mb-8 [@media(prefers-reduced-motion:reduce)]:[animation-duration:0.01ms]! [@media(prefers-reduced-motion:reduce)]:[animation-iteration-count:1]! min-[768px]:text-lg/7"
               style={{ animationDelay: "0.22s" }}
             >
               {"It talks. It remembers you. "}
@@ -77,11 +77,11 @@ export function HeroIntroduction() {
               It helps around your PC.
             </p>
             <div
-              className="flex items-center [animation:0.9s_cubic-bezier(0.16,1,0.3,1)_0s_1_normal_both_running_hero-rise] [display:flex] [align-items:center] justify-center min-[1024px]:justify-start [@media(prefers-reduced-motion:reduce)]:[animation-duration:0.01ms]! [@media(prefers-reduced-motion:reduce)]:[animation-iteration-count:1]!"
+              className="flex flex-wrap items-center gap-3 [animation:0.9s_cubic-bezier(0.16,1,0.3,1)_0s_1_normal_both_running_hero-rise] justify-center min-[1024px]:justify-start [@media(prefers-reduced-motion:reduce)]:[animation-duration:0.01ms]! [@media(prefers-reduced-motion:reduce)]:[animation-iteration-count:1]!"
               style={{ animationDelay: "0.32s" }}
             >
               <a
-                className="btn-pill group w-full text-[rgb(5,5,8)] [width:100%] bg-[image:initial] [background-position-x:initial] [background-position-y:initial] [background-size:initial] [background-repeat:initial] [background-attachment:initial] [background-origin:initial] [background-clip:initial] bg-[rgb(245,245,247)] [box-shadow:rgba(255,255,255,0.3)_0px_10px_40px_-10px] min-h-15! text-[17px]! min-[640px]:w-2xs hover:bg-[image:initial] hover:[background-position-x:initial] hover:[background-position-y:initial] hover:[background-size:initial] hover:[background-repeat:initial] hover:[background-attachment:initial] hover:[background-origin:initial] hover:[background-clip:initial] hover:bg-[rgb(255,255,255)] hover:[transform:translateY(-1px)] hover:[box-shadow:rgba(255,255,255,0.4)_0px_14px_50px_-10px] active:[transform:translateY(0px)_scale(0.98)]"
+                className="btn-pill group text-black bg-gradient-to-r from-[#8DC63F] to-[#00A651] shadow-[0_12px_40px_-10px_rgba(141,198,63,0.45)] min-h-14 text-[16px] px-7 hover:brightness-110 hover:-translate-y-0.5 active:scale-95"
                 href="#download"
                 onClick={(event) => {
                   event.preventDefault();
@@ -99,19 +99,25 @@ export function HeroIntroduction() {
                   strokeWidth="2"
                   strokeLinecap="round"
                   strokeLinejoin="round"
-                  className="duration-300 group-hover:translate-y-0.5 [transition-property:transform] ease-in-out [transition-duration:0.3s] size-[18px] [@media(prefers-reduced-motion:reduce)]:duration-[0.01ms]!"
+                  className="duration-300 group-hover:translate-y-0.5 size-[18px]"
                 >
                   <use href={drawing("svg/btn-pill.svg#i")} />
                 </svg>
               </a>
+              <a
+                href="#app"
+                className="btn-pill min-h-14 px-7 text-[15px] font-semibold text-white border border-[#00BFFF]/40 bg-[#00BFFF]/10 hover:bg-[#00BFFF]/20 transition-all"
+              >
+                Launch Web App
+              </a>
             </div>
             <p
-              className="text-[12px] [animation:1.6s_ease_0s_1_normal_both_running_hero-appear] mt-5 [font-size:12px] leading-relaxed text-[rgba(255,255,255,0.4)] [@media(prefers-reduced-motion:reduce)]:[animation-duration:0.01ms]! [@media(prefers-reduced-motion:reduce)]:[animation-iteration-count:1]!"
+              className="text-[12px] [animation:1.6s_ease_0s_1_normal_both_running_hero-appear] mt-5 leading-relaxed text-[#C0C0C0]/60 [@media(prefers-reduced-motion:reduce)]:[animation-duration:0.01ms]! [@media(prefers-reduced-motion:reduce)]:[animation-iteration-count:1]!"
               style={{ animationDelay: "0.5s" }}
             >
-              {"Free to download. "}
+              {"Free Windows 64-bit installer & Cloud Sync. "}
               <br className="min-[640px]:hidden" />
-              {"All plans are free in this release."}
+              {"Faizan Service Gen 3."}
             </p>
           </div>
         </div>

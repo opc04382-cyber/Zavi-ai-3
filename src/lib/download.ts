@@ -1,7 +1,8 @@
 import { notifyApp } from "./notify";
 import { verifyLatestWindowsRelease } from "./releaseService";
+import { OFFICIAL_PRODUCT_NAME } from "../config/brand";
 
-const AUTO_DOWNLOAD_FLAG_KEY = "zavi.download.autoStartPending";
+const AUTO_DOWNLOAD_FLAG_KEY = "faizan.download.autoStartPending";
 
 export function consumeAutoDownloadFlag(): boolean {
   try {
@@ -26,8 +27,9 @@ export function startVerifiedInstallerDownload(
       return false;
     }
 
-    if (window.zaviDesktop?.isDesktop) {
-      void window.zaviDesktop.openExternal(downloadUrl);
+    const bridge = window.faizanDesktop ?? window.zaviDesktop;
+    if (bridge?.isDesktop) {
+      void bridge.openExternal(downloadUrl);
       notifyApp(`Opening ${fileName} download in your browser...`, "info");
       return true;
     }
@@ -50,9 +52,10 @@ export function startVerifiedInstallerDownload(
 
 export function triggerWindowsDownload(_source: string): boolean {
   try {
-    if (window.zaviDesktop?.isDesktop) {
+    const bridge = window.faizanDesktop ?? window.zaviDesktop;
+    if (bridge?.isDesktop) {
       notifyApp(
-        `Zavi AI Desktop v${window.zaviDesktop.appVersion} is installed and running on Windows.`,
+        `${OFFICIAL_PRODUCT_NAME} Desktop v${bridge.appVersion} is installed and running on Windows.`,
         "success",
       );
       return true;

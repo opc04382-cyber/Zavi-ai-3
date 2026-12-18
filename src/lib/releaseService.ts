@@ -1,11 +1,6 @@
-import {
-  DEFAULT_RELEASE_DISTRIBUTION,
-  SUPER_ADMIN_SETTINGS_STORAGE_KEY,
-} from "../config/integrations";
-import {
-  ReleaseDistributionConfig,
-  SuperAdminSettings,
-} from "../types/superAdmin";
+import { OFFICIAL_INSTALLER_FILENAME, OFFICIAL_PRODUCT_NAME } from "../config/brand";
+import { DEFAULT_RELEASE_DISTRIBUTION } from "../config/integrations";
+import type { ReleaseDistributionConfig } from "../types/superAdmin";
 
 type GitHubReleaseAsset = {
   name?: string;
@@ -54,36 +49,34 @@ export type ReleaseVerificationResult =
       checkedAt: string;
     };
 
+let runtimeReleaseOverride: Partial<ReleaseDistributionConfig> | null = null;
 let cachedKey: string | null = null;
 let cachedResult: ReleaseVerificationResult | null = null;
 let inFlightPromise: Promise<ReleaseVerificationResult> | null = null;
 
+export function setRuntimeReleaseOverride(
+  next: Partial<ReleaseDistributionConfig>,
+): void {
+  runtimeReleaseOverride = next;
+  clearReleaseVerificationCache();
+}
+
 export function getActiveReleaseConfig(): ReleaseDistributionConfig {
-  try {
-    const raw = window.localStorage.getItem(SUPER_ADMIN_SETTINGS_STORAGE_KEY);
-    if (!raw) {
-      return DEFAULT_RELEASE_DISTRIBUTION;
-    }
-    const parsed = JSON.parse(raw) as Partial<SuperAdminSettings>;
-    const release = parsed.release;
-    if (!release) {
-      return DEFAULT_RELEASE_DISTRIBUTION;
-    }
-    return {
-      githubOwner:
-        release.githubOwner?.trim() || DEFAULT_RELEASE_DISTRIBUTION.githubOwner,
-      githubRepo:
-        release.githubRepo?.trim() || DEFAULT_RELEASE_DISTRIBUTION.githubRepo,
-      installerAssetName:
-        release.installerAssetName?.trim() ||
-        DEFAULT_RELEASE_DISTRIBUTION.installerAssetName,
-      appVersion:
-        release.appVersion?.trim() || DEFAULT_RELEASE_DISTRIBUTION.appVersion,
-      releaseChannel: "stable",
-    };
-  } catch {
-    return DEFAULT_RELEASE_DISTRIBUTION;
-  }
+  return {
+    githubOwner:
+      runtimeReleaseOverride?.githubOwner?.trim() ||
+      DEFAULT_RELEASE_DISTRIBUTION.githubOwner,
+    githubRepo:
+      runtimeReleaseOverride?.githubRepo?.trim() ||
+      DEFAULT_RELEASE_DISTRIBUTION.githubRepo,
+    installerAssetName:
+      runtimeReleaseOverride?.installerAssetName?.trim() ||
+      OFFICIAL_INSTALLER_FILENAME,
+    appVersion:
+      runtimeReleaseOverride?.appVersion?.trim() ||
+      DEFAULT_RELEASE_DISTRIBUTION.appVersion,
+    releaseChannel: "stable",
+  };
 }
 
 export function clearReleaseVerificationCache(): void {
@@ -247,7 +240,7 @@ export async function verifyLatestWindowsRelease(
         version: normalizeVersionTag(data.tag_name, config.appVersion),
         releaseName:
           data.name?.trim() ||
-          `Zavi AI ${normalizeVersionTag(data.tag_name, config.appVersion)}`,
+          `${OFFICIAL_PRODUCT_NAME} ${normalizeVersionTag(data.tag_name, config.appVersion)}`,
         publishedAt: data.published_at ?? "",
         releaseNotes: data.body?.trim() ?? "",
         releasePageUrl:

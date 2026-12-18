@@ -7,13 +7,20 @@ import { TheyDidnTBuySection } from "./sections/TheyDidnTBuySection";
 import { LifetimePlan } from "./sections/LifetimePlan";
 import { FounderStory } from "./sections/FounderStory";
 import { Faq } from "./sections/Faq";
+import { ContactAndLegalSection } from "./components/ContactAndLegalSection";
 import { Footer } from "./sections/Footer";
 import { SuperAdminPanel } from "./components/admin/SuperAdminPanel";
 import { DownloadPage } from "./components/DownloadPage";
 import { AppNotificationBanner } from "./components/AppNotificationBanner";
-import { LocalAuthModal } from "./components/LocalAuthModal";
+import { AuthModal } from "./components/AuthModal";
+import { SplashScreen } from "./components/SplashScreen";
+import { FaizanWorkspace } from "./components/FaizanWorkspace";
 
-type AppRoute = "home" | "download" | "super-admin";
+type AppRoute = "home" | "download" | "super-admin" | "app";
+
+function isElectronEnvironment(): boolean {
+  return Boolean(window.faizanDesktop?.isDesktop || window.zaviDesktop?.isDesktop);
+}
 
 function resolveRouteFromHash(hash: string): AppRoute {
   if (hash === "#super-admin") {
@@ -22,10 +29,17 @@ function resolveRouteFromHash(hash: string): AppRoute {
   if (hash === "#download") {
     return "download";
   }
+  if (hash === "#app") {
+    return "app";
+  }
+  if (!hash && isElectronEnvironment()) {
+    return "app";
+  }
   return "home";
 }
 
 export default function App() {
+  const [showSplash, setShowSplash] = useState(true);
   const [route, setRoute] = useState<AppRoute>(() =>
     resolveRouteFromHash(window.location.hash),
   );
@@ -50,54 +64,66 @@ export default function App() {
     };
 
     window.addEventListener("hashchange", onHashChange);
-
-    return () => {
-      window.removeEventListener("hashchange", onHashChange);
-    };
+    return () => window.removeEventListener("hashchange", onHashChange);
   }, []);
-
-  if (route === "super-admin") {
-    return (
-      <>
-        <SuperAdminPanel
-          onExit={() => {
-            window.location.hash = "#home";
-          }}
-        />
-        <AppNotificationBanner />
-        <LocalAuthModal />
-      </>
-    );
-  }
 
   return (
     <>
-      <div>
-        <div className="noise-bg" />
-        <div className="text-white selection:bg-accent-500 selection:text-black min-h-screen bg-transparent text-[rgb(255_255_255/var(--tw-text-opacity,1))] selection:bg-[rgb(56_189_248/var(--tw-bg-opacity,1))] selection:text-[rgb(0_0_0/var(--tw-text-opacity,1))]">
-          <Spacer />
-          <Navbar />
-          {route === "download" ? (
-            <DownloadPage
-              onBackHome={() => {
-                window.location.hash = "#home";
-              }}
-            />
-          ) : (
-            <main>
-              <HeroIntroduction />
-              <StonicCharacter />
-              <TheyDidnTBuySection />
-              <LifetimePlan />
-              <FounderStory />
-              <Faq />
-            </main>
-          )}
-          <Footer />
+      {showSplash ? (
+        <SplashScreen
+          isDesktop={isElectronEnvironment()}
+          onFinished={() => setShowSplash(false)}
+        />
+      ) : null}
+
+      {route === "super-admin" ? (
+        <SuperAdminPanel
+          onExit={() => {
+            window.location.hash = isElectronEnvironment() ? "#app" : "#home";
+          }}
+          onOpenWorkspace={() => {
+            window.location.hash = "#app";
+          }}
+        />
+      ) : route === "app" ? (
+        <FaizanWorkspace
+          onOpenWebsite={() => {
+            window.location.hash = "#home";
+          }}
+          onOpenAdmin={() => {
+            window.location.hash = "#super-admin";
+          }}
+        />
+      ) : (
+        <div>
+          <div className="noise-bg" />
+          <div className="text-white selection:bg-[#8DC63F] selection:text-black min-h-screen bg-transparent">
+            <Spacer />
+            <Navbar />
+            {route === "download" ? (
+              <DownloadPage
+                onBackHome={() => {
+                  window.location.hash = "#home";
+                }}
+              />
+            ) : (
+              <main>
+                <HeroIntroduction />
+                <StonicCharacter />
+                <TheyDidnTBuySection />
+                <LifetimePlan />
+                <FounderStory />
+                <Faq />
+                <ContactAndLegalSection />
+              </main>
+            )}
+            <Footer />
+          </div>
         </div>
-      </div>
+      )}
+
       <AppNotificationBanner />
-      <LocalAuthModal />
+      <AuthModal />
     </>
   );
 }

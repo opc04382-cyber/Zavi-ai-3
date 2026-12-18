@@ -1,5 +1,5 @@
-appId: com.zaviai.desktop
-productName: Zavi AI
+appId: com.faizanservice.desktop
+productName: Faizan Service
 copyright: Copyright © 2026 Faizan Service
 asar: true
 
@@ -27,7 +27,7 @@ win:
       arch:
         - x64
   icon: build/icon.ico
-  artifactName: Zavi-AI-Setup.exe
+  artifactName: Faizan-Service-Setup.exe
   requestedExecutionLevel: asInvoker
 
 nsis:
@@ -37,8 +37,8 @@ nsis:
   allowToChangeInstallationDirectory: true
   createDesktopShortcut: true
   createStartMenuShortcut: true
-  shortcutName: Zavi AI
-  uninstallDisplayName: Zavi AI
+  shortcutName: Faizan Service
+  uninstallDisplayName: Faizan Service
   installerIcon: build/icon.ico
   uninstallerIcon: build/icon.ico
   runAfterFinish: true

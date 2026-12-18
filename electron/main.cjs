@@ -2,8 +2,8 @@ const { app, BrowserWindow, Menu, ipcMain, shell } = require("electron");
 const fs = require("node:fs");
 const path = require("node:path");
 
-const APP_NAME = "Zavi AI";
-const APP_ID = "com.zaviai.desktop";
+const APP_NAME = "Faizan Service";
+const APP_ID = "com.faizanservice.desktop";
 
 app.setName(APP_NAME);
 if (process.platform === "win32") {
@@ -46,6 +46,16 @@ function buildAppMenu() {
       label: "File",
       submenu: [
         {
+          label: "Desktop Workspace",
+          click: () => {
+            if (mainWindow && !mainWindow.isDestroyed()) {
+              mainWindow.webContents.executeJavaScript(
+                'window.location.hash = "#app";',
+              );
+            }
+          },
+        },
+        {
           label: "Reload",
           accelerator: "CmdOrCtrl+R",
           click: () => mainWindow?.webContents.reload(),
@@ -87,7 +97,17 @@ function buildAppMenu() {
       label: "Help",
       submenu: [
         {
-          label: "Release & Download Info",
+          label: "Website Home",
+          click: () => {
+            if (mainWindow && !mainWindow.isDestroyed()) {
+              mainWindow.webContents.executeJavaScript(
+                'window.location.hash = "#home";',
+              );
+            }
+          },
+        },
+        {
+          label: "Check Windows Updates & Releases",
           click: () => {
             if (mainWindow && !mainWindow.isDestroyed()) {
               mainWindow.webContents.executeJavaScript(
@@ -97,7 +117,7 @@ function buildAppMenu() {
           },
         },
         {
-          label: "Super Admin Panel",
+          label: "Owner Admin Panel",
           click: () => {
             if (mainWindow && !mainWindow.isDestroyed()) {
               mainWindow.webContents.executeJavaScript(
@@ -123,7 +143,7 @@ function createMainWindow() {
     minWidth: 960,
     minHeight: 640,
     title: APP_NAME,
-    backgroundColor: "#050508",
+    backgroundColor: "#000000",
     icon: resolveAppIcon(),
     show: false,
     autoHideMenuBar: false,
@@ -132,7 +152,7 @@ function createMainWindow() {
       contextIsolation: true,
       nodeIntegration: false,
       sandbox: true,
-      additionalArguments: [`--zavi-app-version=${app.getVersion()}`],
+      additionalArguments: [`--faizan-app-version=${app.getVersion()}`],
     },
   });
 
@@ -161,7 +181,7 @@ function createMainWindow() {
   if (devServerUrl) {
     void mainWindow.loadURL(devServerUrl);
   } else {
-    void mainWindow.loadFile(distIndexPath).catch((err) => {
+    void mainWindow.loadFile(distIndexPath, { hash: "#app" }).catch((err) => {
       console.error("Failed to load production bundle:", distIndexPath, err);
     });
   }
@@ -186,7 +206,7 @@ if (!gotSingleInstanceLock) {
   });
 
   app.whenReady().then(() => {
-    ipcMain.handle("zavi:open-external", async (_event, url) => {
+    ipcMain.handle("faizan:open-external", async (_event, url) => {
       if (typeof url === "string" && isAllowedExternalUrl(url)) {
         await shell.openExternal(url);
         return true;

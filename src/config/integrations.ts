@@ -1,74 +1,76 @@
 import {
+  OFFICIAL_BOOTSTRAPPED_OWNER_EMAIL,
+  OFFICIAL_INSTALLER_FILENAME,
+  OFFICIAL_PRODUCT_NAME,
+} from "./brand";
+import {
   ReleaseDistributionConfig,
   SuperAdminSettings,
 } from "../types/superAdmin";
 
 export const SUPER_ADMIN_SETTINGS_STORAGE_KEY =
-  "faizan.super-admin.settings.v1";
+  "faizan.super-admin.settings.v2";
 
 export const SITE_URL = "https://faizanservice.github.io/faizan-service";
 
 export const DEFAULT_RELEASE_DISTRIBUTION: ReleaseDistributionConfig = {
   githubOwner: "opc04382-cyber",
   githubRepo: "Zavi-ai-3",
-  installerAssetName: "Zavi-AI-Setup.exe",
+  installerAssetName: OFFICIAL_INSTALLER_FILENAME,
   appVersion: "1.0.0",
   releaseChannel: "stable",
 };
 
 export const defaultSuperAdminSettings: SuperAdminSettings = {
   website: {
-    brandName: "Faizan Service",
-    applicationName: "Faizan Service",
+    brandName: OFFICIAL_PRODUCT_NAME,
+    applicationName: OFFICIAL_PRODUCT_NAME,
     supportEmail: "support@faizanservice.com",
-    allowPublicRegistration: false,
+    allowPublicRegistration: true,
   },
   ownerControl: {
     ownerName: "Faizan Rajak",
-    serviceName: "Faizan Service",
-    ownerEmail: "owner@faizanservice.com",
+    serviceName: OFFICIAL_PRODUCT_NAME,
+    ownerEmail: OFFICIAL_BOOTSTRAPPED_OWNER_EMAIL,
     ownerPhone: "+92-300-0000000",
     whatsappNumber: "+92-300-0000000",
     paymentAccountTitle: "Faizan Rajak",
     paymentAccountNumber: "0000-0000000-0",
     paymentInstructions:
-      "Payment bhejne ke baad screenshot/proof submit karein. Verification ke baad access activate kiya jayega.",
-    adminAccessCode: "faizan-admin-2026",
+      "All current Gen 3 plans are FREE. Submit a feedback or proof reference code if prompted by support.",
+    adminAccessCode: "",
   },
   release: DEFAULT_RELEASE_DISTRIBUTION,
   auth: {
-    mode: "disconnected",
-    provider: "none",
+    mode: "custom",
+    provider: "firebase",
     authBaseUrl: "",
-    sessionStrategy: "custom",
-    allowLogin: false,
-    allowSignup: false,
-    allowPasswordReset: false,
+    sessionStrategy: "stateless-token",
+    allowLogin: true,
+    allowSignup: true,
+    allowPasswordReset: true,
   },
   database: {
     mode: "custom",
-    provider: "browser-local",
-    connectionLabel: "Faizan Service Browser Database",
-    persistenceKey: "faizan.super-admin.db.settings.v1",
-    notes:
-      "Step 4 active: persistent browser database is connected as the default storage layer. Replace with your external backend when ready.",
+    provider: "firestore",
+    connectionLabel: "Firebase Cloud Firestore",
+    persistenceKey: "appConfig/public",
+    notes: "Connected to Firebase Firestore & Authentication.",
   },
   api: {
-    mode: "disconnected",
-    baseUrl: "",
-    healthPath: "/health",
-    notes:
-      "No API endpoints are connected. Configure your own API gateway or backend URL.",
+    mode: "custom",
+    baseUrl: "/api/ai/chat",
+    healthPath: "/api/health",
+    notes: "Faizan Service Cloud server proxy.",
   },
   storage: {
-    mode: "disconnected",
-    provider: "none",
+    mode: "custom",
+    provider: "firebase-storage",
     bucketOrContainer: "",
-    notes:
-      "No storage backend is connected. Attach your own object storage before media uploads.",
+    notes: "Synced cloud records stored in Firestore.",
   },
   firebase: {
-    mode: "disconnected",
+    mode: "custom",
     projectId: "",
     authDomain: "",
     storageBucket: "",
@@ -76,9 +78,9 @@ export const defaultSuperAdminSettings: SuperAdminSettings = {
     measurementId: "",
   },
   userManagement: {
-    mode: "disconnected",
+    mode: "custom",
     defaultRole: "viewer",
-    allowSelfDelete: false,
+    allowSelfDelete: true,
     allowEmailChange: false,
   },
   roles: [
@@ -95,8 +97,8 @@ export const defaultSuperAdminSettings: SuperAdminSettings = {
       ],
     },
     {
-      roleName: "editor",
-      capabilities: ["manage_content", "manage_branding"],
+      roleName: "admin",
+      capabilities: ["manage_content", "manage_branding", "manage_users"],
     },
     {
       roleName: "viewer",

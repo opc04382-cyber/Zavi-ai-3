@@ -1,14 +1,9 @@
 <!DOCTYPE html>
-<html lang="en" data-rh="lang" style="">
+<html lang="en" data-rh="lang">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <!--
-    Default SEO block — used by the dev server and the spa.html fallback.
-    At build time scripts/prerender.mjs REPLACES everything between the
-    SEO markers with each page's real head tags (react-helmet-async).
-  -->
-    <title>Zavi AI — The AI Character That Lives in Your PC</title>
+    <title>Faizan Service — The AI Character That Lives in Your PC</title>
     <meta
       data-rh="true"
       name="description"
@@ -33,7 +28,7 @@
     <meta
       data-rh="true"
       property="og:image"
-      content="https://faizanservice.github.io/faizan-service/"
+      content="./logo-fs.png"
     />
     <meta data-rh="true" property="og:site_name" content="Faizan Service" />
     <meta data-rh="true" property="og:locale" content="en_US" />
@@ -48,29 +43,12 @@
       name="twitter:description"
       content="Faizan Service is an AI character that lives inside your Windows PC. It talks with you, remembers you, and turns your desktop into a cinematic sci-fi world."
     />
-    <meta
-      data-rh="true"
-      name="twitter:image"
-      content="https://faizanservice.github.io/faizan-service/"
-    />
+    <meta data-rh="true" name="twitter:image" content="./logo-fs.png" />
     <link
       data-rh="true"
       rel="canonical"
       href="https://faizanservice.github.io/faizan-service/"
     />
-    <link
-      data-rh="true"
-      rel="alternate"
-      hreflang="en"
-      href="https://faizanservice.github.io/faizan-service/"
-    />
-    <link
-      data-rh="true"
-      rel="alternate"
-      hreflang="x-default"
-      href="https://faizanservice.github.io/faizan-service/"
-    />
-
     <meta name="author" content="Faizan Service" />
     <meta name="application-name" content="Faizan Service" />
     <meta name="theme-color" content="#000000" />
@@ -79,52 +57,14 @@
       content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1"
     />
 
-    <link
-      rel="icon"
-      type="image/x-icon"
-      href="https://c.animaapp.com/G0RbcNMVWNijjyBLyloJQQ/assets/favicon.ico"
-    />
-    <link
-      rel="icon"
-      type="image/png"
-      sizes="32x32"
-      href="https://c.animaapp.com/G0RbcNMVWNijjyBLyloJQQ/assets/favicon-32x32.png"
-    />
-    <link
-      rel="icon"
-      type="image/png"
-      sizes="16x16"
-      href="https://c.animaapp.com/G0RbcNMVWNijjyBLyloJQQ/assets/favicon-16x16.png"
-    />
-    <link
-      rel="apple-touch-icon"
-      sizes="180x180"
-      href="https://c.animaapp.com/G0RbcNMVWNijjyBLyloJQQ/assets/apple-touch-icon.png"
-    />
-
-    <!-- Meta Pixel Code -->
-
-    <!-- End Meta Pixel Code -->
-
-    <!--
-    TikTok Pixel Code
-    Pixel ID ("sdkid") ttq.load() ke andar hai — ID badalni ho to sirf wahi ek
-    string badlo, baqi snippet TikTok ka diya hua hai, usay chhoona nahi.
-    Meta ki tarah yahan sirf base + PageView hai; baqi saare events code se
-    fire hote hain — dekho src/lib/tiktokPixel.js
-  -->
-
-    <!-- End TikTok Pixel Code -->
-
-    <!-- Google tag (gtag.js) -->
-
-    <!-- End Google tag -->
-
-    <!-- Font Preconnect & Preload -->
+    <link rel="icon" type="image/x-icon" href="./favicon.ico" />
+    <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32x32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="./favicon-16x16.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
 
     <script type="module" src="./src/main.tsx"></script>
   </head>
-  <body>
+  <body class="bg-black text-white">
     <div id="root"></div>
   </body>
 </html>

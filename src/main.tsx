@@ -1,11 +1,9 @@
 import { createRoot } from "react-dom/client";
 import { StrictMode } from "react";
-import { AnimaProvider } from "@animaapp/playground-react-sdk";
-import { ensureAnimaFallback } from "./lib/animaFallback";
 import App from "./App";
+import { ErrorBoundary } from "./components/ErrorBoundary";
+import { FirebaseProvider } from "./contexts/FirebaseContext";
 import "./style.css";
-
-ensureAnimaFallback();
 
 function setAttributes(element: Element, attributes: Record<string, string>) {
   for (const [name, value] of Object.entries(attributes)) {
@@ -31,8 +29,10 @@ if (!rootElement) {
 
 createRoot(rootElement).render(
   <StrictMode>
-    <AnimaProvider>
-      <App />
-    </AnimaProvider>
+    <ErrorBoundary>
+      <FirebaseProvider>
+        <App />
+      </FirebaseProvider>
+    </ErrorBoundary>
   </StrictMode>,
 );

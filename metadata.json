@@ -1,0 +1,6 @@
+{
+  "name": "Faizan Service",
+  "description": "Faizan Service — The AI character that lives inside your Windows PC. Official website, cloud sync backend, AI desktop companion, and Windows 64-bit installer.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

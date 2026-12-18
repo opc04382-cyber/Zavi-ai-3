@@ -1,0 +1,618 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Pillar 0: Default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Read-only connection diagnostic doc used by SDK startup check
+    match /test/connection {
+      allow get: if true;
+    }
+
+    // =========================================================================
+    // Global Hardened Primitives
+    // =========================================================================
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isVerifiedOwner(userId) {
+      return isVerifiedUser() && request.auth.uid == userId;
+    }
+
+    function isBootstrappedOwner() {
+      return isVerifiedUser() && request.auth.token.email == 'opc04382@gmail.com';
+    }
+
+    function isAdmin() {
+      return isBootstrappedOwner() || (
+        isVerifiedUser() &&
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isTimestampCreate(data) {
+      return data.createdAt == request.time && data.updatedAt == request.time;
+    }
+
+    function isTimestampUpdate(data, oldData) {
+      return data.createdAt == oldData.createdAt && data.updatedAt == request.time;
+    }
+
+    // =========================================================================
+    // Entity Validation Blueprints
+    // =========================================================================
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll([
+          'uid',
+          'displayName',
+          'onboardingCompleted',
+          'selectedCharacter',
+          'selectedVoiceGender',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid',
+          'displayName',
+          'onboardingCompleted',
+          'primaryGoal',
+          'preferredGreeting',
+          'selectedCharacter',
+          'customCharacterName',
+          'customCharacterPersona',
+          'selectedVoiceGender',
+          'pushToTalkKey',
+          'createdAt',
+          'updatedAt'
+        ])
+        && isValidId(data.uid)
+        && data.uid == userId
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 80
+        && data.onboardingCompleted is bool
+        && (!('primaryGoal' in data) || (data.primaryGoal is string && data.primaryGoal.size() <= 160))
+        && (!('preferredGreeting' in data) || (data.preferredGreeting is string && data.preferredGreeting.size() <= 80))
+        && data.selectedCharacter in ['assistant', 'mentor', 'best_friend', 'custom']
+        && (!('customCharacterName' in data) || (data.customCharacterName is string && data.customCharacterName.size() <= 60))
+        && (!('customCharacterPersona' in data) || (data.customCharacterPersona is string && data.customCharacterPersona.size() <= 500))
+        && data.selectedVoiceGender in ['female', 'male']
+        && (!('pushToTalkKey' in data) || (data.pushToTalkKey is string && data.pushToTalkKey.size() <= 32))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidUserPrivateSettings(data, userId) {
+      return data.keys().hasAll(['uid', 'email', 'aiProvider', 'updatedAt'])
+        && data.keys().hasOnly([
+          'uid',
+          'email',
+          'aiProvider',
+          'customEndpointUrl',
+          'customModelName',
+          'voicePitch',
+          'voiceRate',
+          'speechLanguage',
+          'updatedAt'
+        ])
+        && isValidId(data.uid)
+        && data.uid == userId
+        && data.email is string && data.email.size() <= 160
+        && data.aiProvider in ['faizan-cloud', 'custom-endpoint']
+        && (!('customEndpointUrl' in data) || (data.customEndpointUrl is string && data.customEndpointUrl.size() <= 300))
+        && (!('customModelName' in data) || (data.customModelName is string && data.customModelName.size() <= 80))
+        && (!('voicePitch' in data) || (data.voicePitch is number && data.voicePitch >= 0.5 && data.voicePitch <= 2.0))
+        && (!('voiceRate' in data) || (data.voiceRate is number && data.voiceRate >= 0.5 && data.voiceRate <= 2.0))
+        && (!('speechLanguage' in data) || (data.speechLanguage is string && data.speechLanguage.size() <= 24))
+        && data.updatedAt == request.time;
+    }
+
+    function isValidUserMemory(data, userId) {
+      return data.keys().hasAll(['uid', 'title', 'content', 'category', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'title', 'content', 'category', 'createdAt', 'updatedAt'])
+        && isValidId(data.uid)
+        && data.uid == userId
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 120
+        && data.content is string && data.content.size() >= 1 && data.content.size() <= 1000
+        && data.category in ['preference', 'fact', 'goal', 'note']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidUserSkill(data, userId) {
+      return data.keys().hasAll([
+          'uid',
+          'name',
+          'description',
+          'triggerPhrase',
+          'actionType',
+          'enabled',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid',
+          'name',
+          'description',
+          'triggerPhrase',
+          'actionType',
+          'enabled',
+          'createdAt',
+          'updatedAt'
+        ])
+        && isValidId(data.uid)
+        && data.uid == userId
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 80
+        && data.description is string && data.description.size() >= 1 && data.description.size() <= 280
+        && data.triggerPhrase is string && data.triggerPhrase.size() >= 1 && data.triggerPhrase.size() <= 80
+        && data.actionType in ['prompt', 'quick-note', 'focus-timer', 'system-tip']
+        && data.enabled is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidConversationMessage(data, userId) {
+      return data.keys().hasAll(['uid', 'role', 'text', 'characterId', 'voiceGender', 'createdAt'])
+        && data.keys().hasOnly(['uid', 'role', 'text', 'characterId', 'voiceGender', 'createdAt'])
+        && isValidId(data.uid)
+        && data.uid == userId
+        && data.role in ['user', 'assistant']
+        && data.text is string && data.text.size() >= 1 && data.text.size() <= 4000
+        && data.characterId is string && data.characterId.size() >= 1 && data.characterId.size() <= 32
+        && data.voiceGender in ['female', 'male']
+        && data.createdAt == request.time;
+    }
+
+    function isValidAdminRecord(data, userId) {
+      return data.keys().hasAll(['uid', 'email', 'role', 'grantedBy', 'createdAt'])
+        && data.keys().hasOnly(['uid', 'email', 'role', 'grantedBy', 'createdAt'])
+        && isValidId(data.uid)
+        && data.uid == userId
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 160
+        && data.role in ['owner', 'admin']
+        && isValidId(data.grantedBy)
+        && data.createdAt is timestamp;
+    }
+
+    function isValidAppPublicConfig(data) {
+      return data.keys().hasAll([
+          'brandName',
+          'supportEmail',
+          'allowPublicRegistration',
+          'freeReleaseActive',
+          'githubOwner',
+          'githubRepo',
+          'installerAssetName',
+          'appVersion',
+          'cloudAiEnabled',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'brandName',
+          'supportEmail',
+          'whatsappNumber',
+          'allowPublicRegistration',
+          'freeReleaseActive',
+          'lifetimePriceLabel',
+          'githubOwner',
+          'githubRepo',
+          'installerAssetName',
+          'appVersion',
+          'announcementBanner',
+          'updateNotes',
+          'cloudAiEnabled',
+          'updatedAt'
+        ])
+        && data.brandName is string && data.brandName.size() >= 1 && data.brandName.size() <= 80
+        && data.supportEmail is string && data.supportEmail.size() >= 3 && data.supportEmail.size() <= 160
+        && (!('whatsappNumber' in data) || (data.whatsappNumber is string && data.whatsappNumber.size() <= 40))
+        && data.allowPublicRegistration is bool
+        && data.freeReleaseActive is bool
+        && (!('lifetimePriceLabel' in data) || (data.lifetimePriceLabel is string && data.lifetimePriceLabel.size() <= 40))
+        && data.githubOwner is string && data.githubOwner.size() >= 1 && data.githubOwner.size() <= 80
+        && data.githubRepo is string && data.githubRepo.size() >= 1 && data.githubRepo.size() <= 120
+        && data.installerAssetName is string && data.installerAssetName.size() >= 1 && data.installerAssetName.size() <= 120
+        && data.appVersion is string && data.appVersion.size() >= 1 && data.appVersion.size() <= 32
+        && (!('announcementBanner' in data) || (data.announcementBanner is string && data.announcementBanner.size() <= 240))
+        && (!('updateNotes' in data) || (data.updateNotes is string && data.updateNotes.size() <= 1000))
+        && data.cloudAiEnabled is bool
+        && data.updatedAt == request.time;
+    }
+
+    function isValidAppFaqItem(data) {
+      return data.keys().hasAll(['question', 'answer', 'order', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['question', 'answer', 'category', 'order', 'createdAt', 'updatedAt'])
+        && data.question is string && data.question.size() >= 3 && data.question.size() <= 240
+        && data.answer is string && data.answer.size() >= 3 && data.answer.size() <= 2000
+        && (!('category' in data) || (data.category is string && data.category.size() <= 64))
+        && data.order is int
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAppReview(data) {
+      return data.keys().hasAll(['authorUid', 'authorName', 'rating', 'quote', 'status', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['authorUid', 'authorName', 'platformLabel', 'rating', 'quote', 'status', 'createdAt', 'updatedAt'])
+        && isValidId(data.authorUid)
+        && data.authorName is string && data.authorName.size() >= 1 && data.authorName.size() <= 80
+        && (!('platformLabel' in data) || (data.platformLabel is string && data.platformLabel.size() <= 60))
+        && data.rating is int && data.rating >= 1 && data.rating <= 5
+        && data.quote is string && data.quote.size() >= 5 && data.quote.size() <= 600
+        && data.status in ['pending', 'approved', 'rejected']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPurchaseProof(data) {
+      return data.keys().hasAll(['submitterUid', 'payerName', 'transactionReference', 'planName', 'status', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly([
+          'submitterUid',
+          'payerName',
+          'whatsappNumber',
+          'transactionReference',
+          'amountPaid',
+          'planName',
+          'status',
+          'ownerNote',
+          'createdAt',
+          'updatedAt'
+        ])
+        && isValidId(data.submitterUid)
+        && data.payerName is string && data.payerName.size() >= 1 && data.payerName.size() <= 80
+        && (!('whatsappNumber' in data) || (data.whatsappNumber is string && data.whatsappNumber.size() <= 40))
+        && data.transactionReference is string && data.transactionReference.size() >= 3 && data.transactionReference.size() <= 120
+        && (!('amountPaid' in data) || (data.amountPaid is string && data.amountPaid.size() <= 60))
+        && data.planName is string && data.planName.size() >= 1 && data.planName.size() <= 60
+        && data.status in ['pending', 'approved', 'rejected']
+        && (!('ownerNote' in data) || (data.ownerNote is string && data.ownerNote.size() <= 400))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidSupportTicket(data) {
+      return data.keys().hasAll(['submitterUid', 'senderName', 'senderEmail', 'subject', 'message', 'status', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly([
+          'submitterUid',
+          'senderName',
+          'senderEmail',
+          'subject',
+          'message',
+          'status',
+          'adminReply',
+          'createdAt',
+          'updatedAt'
+        ])
+        && isValidId(data.submitterUid)
+        && data.senderName is string && data.senderName.size() >= 1 && data.senderName.size() <= 80
+        && data.senderEmail is string && data.senderEmail.size() >= 3 && data.senderEmail.size() <= 160
+        && data.subject is string && data.subject.size() >= 2 && data.subject.size() <= 140
+        && data.message is string && data.message.size() >= 5 && data.message.size() <= 2000
+        && data.status in ['open', 'in_progress', 'resolved']
+        && (!('adminReply' in data) || (data.adminReply is string && data.adminReply.size() <= 1000))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // =========================================================================
+    // Users & Synced Subcollections (Master Gate + PII Isolation)
+    // =========================================================================
+    match /users/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+
+      allow create: if isValidId(userId)
+        && isVerifiedOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && isTimestampCreate(incoming());
+
+      allow update: if isValidId(userId)
+        && isValidUserProfile(incoming(), userId)
+        && isTimestampUpdate(incoming(), existing())
+        && incoming().uid == existing().uid
+        && (
+          isAdmin() || (
+            isVerifiedOwner(userId) &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'displayName',
+              'onboardingCompleted',
+              'primaryGoal',
+              'preferredGreeting',
+              'selectedCharacter',
+              'customCharacterName',
+              'customCharacterPersona',
+              'selectedVoiceGender',
+              'pushToTalkKey',
+              'updatedAt'
+            ])
+          )
+        );
+
+      allow delete: if isValidId(userId) && (isVerifiedOwner(userId) || isAdmin());
+
+      match /private/{docId} {
+        allow get: if isValidId(userId) && docId == 'settings' && (isOwner(userId) || isAdmin());
+        allow list: if false;
+
+        allow create: if isValidId(userId)
+          && docId == 'settings'
+          && isVerifiedOwner(userId)
+          && exists(/databases/$(database)/documents/users/$(userId))
+          && isValidUserPrivateSettings(incoming(), userId);
+
+        allow update: if isValidId(userId)
+          && docId == 'settings'
+          && exists(/databases/$(database)/documents/users/$(userId))
+          && isValidUserPrivateSettings(incoming(), userId)
+          && incoming().uid == existing().uid
+          && (
+            isAdmin() || (
+              isVerifiedOwner(userId) &&
+              incoming().diff(existing()).affectedKeys().hasOnly([
+                'email',
+                'aiProvider',
+                'customEndpointUrl',
+                'customModelName',
+                'voicePitch',
+                'voiceRate',
+                'speechLanguage',
+                'updatedAt'
+              ])
+            )
+          );
+
+        allow delete: if isValidId(userId) && docId == 'settings' && isAdmin();
+      }
+
+      match /memories/{memoryId} {
+        allow get: if isValidId(userId) && isValidId(memoryId) && (isOwner(userId) || isAdmin());
+        allow list: if isOwner(userId) || isAdmin();
+
+        allow create: if isValidId(userId)
+          && isValidId(memoryId)
+          && isVerifiedOwner(userId)
+          && exists(/databases/$(database)/documents/users/$(userId))
+          && isValidUserMemory(incoming(), userId)
+          && isTimestampCreate(incoming());
+
+        allow update: if isValidId(userId)
+          && isValidId(memoryId)
+          && exists(/databases/$(database)/documents/users/$(userId))
+          && isValidUserMemory(incoming(), userId)
+          && isTimestampUpdate(incoming(), existing())
+          && incoming().uid == existing().uid
+          && (
+            isAdmin() || (
+              isVerifiedOwner(userId) &&
+              incoming().diff(existing()).affectedKeys().hasOnly(['title', 'content', 'category', 'updatedAt'])
+            )
+          );
+
+        allow delete: if isValidId(userId) && isValidId(memoryId) && (isVerifiedOwner(userId) || isAdmin());
+      }
+
+      match /skills/{skillId} {
+        allow get: if isValidId(userId) && isValidId(skillId) && (isOwner(userId) || isAdmin());
+        allow list: if isOwner(userId) || isAdmin();
+
+        allow create: if isValidId(userId)
+          && isValidId(skillId)
+          && isVerifiedOwner(userId)
+          && exists(/databases/$(database)/documents/users/$(userId))
+          && isValidUserSkill(incoming(), userId)
+          && isTimestampCreate(incoming());
+
+        allow update: if isValidId(userId)
+          && isValidId(skillId)
+          && exists(/databases/$(database)/documents/users/$(userId))
+          && isValidUserSkill(incoming(), userId)
+          && isTimestampUpdate(incoming(), existing())
+          && incoming().uid == existing().uid
+          && (
+            isAdmin() || (
+              isVerifiedOwner(userId) &&
+              incoming().diff(existing()).affectedKeys().hasOnly([
+                'name',
+                'description',
+                'triggerPhrase',
+                'actionType',
+                'enabled',
+                'updatedAt'
+              ])
+            )
+          );
+
+        allow delete: if isValidId(userId) && isValidId(skillId) && (isVerifiedOwner(userId) || isAdmin());
+      }
+
+      match /conversations/{messageId} {
+        allow get: if isValidId(userId) && isValidId(messageId) && (isOwner(userId) || isAdmin());
+        allow list: if isOwner(userId) || isAdmin();
+
+        allow create: if isValidId(userId)
+          && isValidId(messageId)
+          && isVerifiedOwner(userId)
+          && exists(/databases/$(database)/documents/users/$(userId))
+          && isValidConversationMessage(incoming(), userId);
+
+        allow update: if false;
+        allow delete: if isValidId(userId) && isValidId(messageId) && (isVerifiedOwner(userId) || isAdmin());
+      }
+    }
+
+    // =========================================================================
+    // Admin RBAC Registry (Bootstrapped Owner Controlled)
+    // =========================================================================
+    match /admins/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+
+      allow create: if isValidId(userId)
+        && isBootstrappedOwner()
+        && isValidAdminRecord(incoming(), userId)
+        && incoming().grantedBy == request.auth.uid
+        && incoming().createdAt == request.time;
+
+      allow update: if isValidId(userId)
+        && isBootstrappedOwner()
+        && isValidAdminRecord(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().grantedBy == request.auth.uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['role', 'email', 'grantedBy']);
+
+      allow delete: if isValidId(userId) && isBootstrappedOwner();
+    }
+
+    // =========================================================================
+    // Public Configuration & FAQ (Public Read, Admin Write)
+    // =========================================================================
+    match /appConfig/{configId} {
+      allow get: if configId == 'public';
+      allow list: if false;
+
+      allow create: if configId == 'public'
+        && isAdmin()
+        && isValidAppPublicConfig(incoming());
+
+      allow update: if configId == 'public'
+        && isAdmin()
+        && isValidAppPublicConfig(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'brandName',
+          'supportEmail',
+          'whatsappNumber',
+          'allowPublicRegistration',
+          'freeReleaseActive',
+          'lifetimePriceLabel',
+          'githubOwner',
+          'githubRepo',
+          'installerAssetName',
+          'appVersion',
+          'announcementBanner',
+          'updateNotes',
+          'cloudAiEnabled',
+          'updatedAt'
+        ]);
+
+      allow delete: if false;
+    }
+
+    match /faqItems/{faqId} {
+      allow get: if isValidId(faqId);
+      allow list: if true;
+
+      allow create: if isValidId(faqId)
+        && isAdmin()
+        && isValidAppFaqItem(incoming())
+        && isTimestampCreate(incoming());
+
+      allow update: if isValidId(faqId)
+        && isAdmin()
+        && isValidAppFaqItem(incoming())
+        && isTimestampUpdate(incoming(), existing())
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'question',
+          'answer',
+          'category',
+          'order',
+          'updatedAt'
+        ]);
+
+      allow delete: if isValidId(faqId) && isAdmin();
+    }
+
+    // =========================================================================
+    // Moderated Reviews
+    // =========================================================================
+    match /reviews/{reviewId} {
+      allow get: if isValidId(reviewId)
+        && (existing().status == 'approved' || isAdmin() || (isSignedIn() && existing().authorUid == request.auth.uid));
+      allow list: if existing().status == 'approved' || isAdmin() || (isSignedIn() && existing().authorUid == request.auth.uid);
+
+      allow create: if isValidId(reviewId)
+        && isVerifiedUser()
+        && isValidAppReview(incoming())
+        && incoming().authorUid == request.auth.uid
+        && incoming().status == 'pending'
+        && isTimestampCreate(incoming());
+
+      allow update: if isValidId(reviewId)
+        && isAdmin()
+        && isValidAppReview(incoming())
+        && isTimestampUpdate(incoming(), existing())
+        && incoming().authorUid == existing().authorUid
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']);
+
+      allow delete: if isValidId(reviewId)
+        && (isAdmin() || (isVerifiedUser() && existing().authorUid == request.auth.uid));
+    }
+
+    // =========================================================================
+    // PII-Protected Purchase Proofs & Support Tickets
+    // =========================================================================
+    match /purchaseProofs/{proofId} {
+      allow get: if isValidId(proofId) && (isAdmin() || (isSignedIn() && existing().submitterUid == request.auth.uid));
+      allow list: if isAdmin() || (isSignedIn() && existing().submitterUid == request.auth.uid);
+
+      allow create: if isValidId(proofId)
+        && isVerifiedUser()
+        && isValidPurchaseProof(incoming())
+        && incoming().submitterUid == request.auth.uid
+        && incoming().status == 'pending'
+        && (!('ownerNote' in incoming()) || incoming().ownerNote == '')
+        && isTimestampCreate(incoming());
+
+      allow update: if isValidId(proofId)
+        && isAdmin()
+        && isValidPurchaseProof(incoming())
+        && isTimestampUpdate(incoming(), existing())
+        && incoming().submitterUid == existing().submitterUid
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'ownerNote', 'updatedAt']);
+
+      allow delete: if isValidId(proofId) && isAdmin();
+    }
+
+    match /supportTickets/{ticketId} {
+      allow get: if isValidId(ticketId) && (isAdmin() || (isSignedIn() && existing().submitterUid == request.auth.uid));
+      allow list: if isAdmin() || (isSignedIn() && existing().submitterUid == request.auth.uid);
+
+      allow create: if isValidId(ticketId)
+        && isVerifiedUser()
+        && isValidSupportTicket(incoming())
+        && incoming().submitterUid == request.auth.uid
+        && incoming().status == 'open'
+        && (!('adminReply' in incoming()) || incoming().adminReply == '')
+        && isTimestampCreate(incoming());
+
+      allow update: if isValidId(ticketId)
+        && isAdmin()
+        && isValidSupportTicket(incoming())
+        && isTimestampUpdate(incoming(), existing())
+        && incoming().submitterUid == existing().submitterUid
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'adminReply', 'updatedAt']);
+
+      allow delete: if isValidId(ticketId) && isAdmin();
+    }
+  }
+}

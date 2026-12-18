@@ -1,0 +1,472 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Core non-PII profile and AI companion preferences synced between website and Windows desktop app.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "onboardingCompleted": {
+          "type": "boolean"
+        },
+        "primaryGoal": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "preferredGreeting": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "selectedCharacter": {
+          "type": "string",
+          "enum": ["assistant", "mentor", "best_friend", "custom"],
+          "maxLength": 32
+        },
+        "customCharacterName": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "customCharacterPersona": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "selectedVoiceGender": {
+          "type": "string",
+          "enum": ["female", "male"],
+          "maxLength": 16
+        },
+        "pushToTalkKey": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "displayName",
+        "onboardingCompleted",
+        "selectedCharacter",
+        "selectedVoiceGender",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "UserPrivateSettings": {
+      "title": "UserPrivateSettings",
+      "description": "Isolated PII and private user configuration synced across user devices.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "aiProvider": {
+          "type": "string",
+          "enum": ["faizan-cloud", "custom-endpoint"],
+          "maxLength": 32
+        },
+        "customEndpointUrl": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "customModelName": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "voicePitch": {
+          "type": "number"
+        },
+        "voiceRate": {
+          "type": "number"
+        },
+        "speechLanguage": {
+          "type": "string",
+          "maxLength": 24
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "email", "aiProvider", "updatedAt"]
+    },
+    "UserMemory": {
+      "title": "UserMemory",
+      "description": "Persistent memory entry remembered by the user's AI character.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "content": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000
+        },
+        "category": {
+          "type": "string",
+          "enum": ["preference", "fact", "goal", "note"],
+          "maxLength": 24
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "title", "content", "category", "createdAt", "updatedAt"]
+    },
+    "UserSkill": {
+      "title": "UserSkill",
+      "description": "User-configured or built-in desktop assistant skill synced per account.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 280
+        },
+        "triggerPhrase": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "actionType": {
+          "type": "string",
+          "enum": ["prompt", "quick-note", "focus-timer", "system-tip"],
+          "maxLength": 32
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "name",
+        "description",
+        "triggerPhrase",
+        "actionType",
+        "enabled",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ConversationMessage": {
+      "title": "ConversationMessage",
+      "description": "Synced conversation history message between user and Faizan Service AI character.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "role": {
+          "type": "string",
+          "enum": ["user", "assistant"],
+          "maxLength": 16
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4000
+        },
+        "characterId": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "voiceGender": {
+          "type": "string",
+          "enum": ["female", "male"],
+          "maxLength": 16
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "role", "text", "characterId", "voiceGender", "createdAt"]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Trusted RBAC administrator assignment document.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "role": {
+          "type": "string",
+          "enum": ["owner", "admin"],
+          "maxLength": 16
+        },
+        "grantedBy": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "email", "role", "grantedBy", "createdAt"]
+    },
+    "AppPublicConfig": {
+      "title": "AppPublicConfig",
+      "description": "Owner-managed website, pricing, release, and cloud settings.",
+      "type": "object",
+      "properties": {
+        "brandName": { "type": "string", "maxLength": 80 },
+        "supportEmail": { "type": "string", "maxLength": 160 },
+        "whatsappNumber": { "type": "string", "maxLength": 40 },
+        "allowPublicRegistration": { "type": "boolean" },
+        "freeReleaseActive": { "type": "boolean" },
+        "lifetimePriceLabel": { "type": "string", "maxLength": 40 },
+        "githubOwner": { "type": "string", "maxLength": 80 },
+        "githubRepo": { "type": "string", "maxLength": 120 },
+        "installerAssetName": { "type": "string", "maxLength": 120 },
+        "appVersion": { "type": "string", "maxLength": 32 },
+        "announcementBanner": { "type": "string", "maxLength": 240 },
+        "updateNotes": { "type": "string", "maxLength": 1000 },
+        "cloudAiEnabled": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "brandName",
+        "supportEmail",
+        "allowPublicRegistration",
+        "freeReleaseActive",
+        "githubOwner",
+        "githubRepo",
+        "installerAssetName",
+        "appVersion",
+        "cloudAiEnabled",
+        "updatedAt"
+      ]
+    },
+    "AppFaqItem": {
+      "title": "AppFaqItem",
+      "description": "FAQ item published by owner/admin.",
+      "type": "object",
+      "properties": {
+        "question": { "type": "string", "minLength": 3, "maxLength": 240 },
+        "answer": { "type": "string", "minLength": 3, "maxLength": 2000 },
+        "category": { "type": "string", "maxLength": 64 },
+        "order": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["question", "answer", "order", "createdAt", "updatedAt"]
+    },
+    "AppReview": {
+      "title": "AppReview",
+      "description": "User review pending or approved by owner moderation.",
+      "type": "object",
+      "properties": {
+        "authorUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "authorName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "platformLabel": { "type": "string", "maxLength": 60 },
+        "rating": { "type": "integer" },
+        "quote": { "type": "string", "minLength": 5, "maxLength": 600 },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "approved", "rejected"],
+          "maxLength": 16
+        },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "authorUid",
+        "authorName",
+        "rating",
+        "quote",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PurchaseProof": {
+      "title": "PurchaseProof",
+      "description": "Community proof/reference code record moderated by owner.",
+      "type": "object",
+      "properties": {
+        "submitterUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "payerName": { "type": "string", "maxLength": 80 },
+        "whatsappNumber": { "type": "string", "maxLength": 40 },
+        "transactionReference": { "type": "string", "minLength": 3, "maxLength": 120 },
+        "amountPaid": { "type": "string", "maxLength": 60 },
+        "planName": { "type": "string", "maxLength": 60 },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "approved", "rejected"],
+          "maxLength": 16
+        },
+        "ownerNote": { "type": "string", "maxLength": 400 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "submitterUid",
+        "payerName",
+        "transactionReference",
+        "planName",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SupportTicket": {
+      "title": "SupportTicket",
+      "description": "Contact and support request submitted by authenticated users.",
+      "type": "object",
+      "properties": {
+        "submitterUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "senderName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "senderEmail": { "type": "string", "minLength": 3, "maxLength": 160 },
+        "subject": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "message": { "type": "string", "minLength": 5, "maxLength": 2000 },
+        "status": {
+          "type": "string",
+          "enum": ["open", "in_progress", "resolved"],
+          "maxLength": 24
+        },
+        "adminReply": { "type": "string", "maxLength": 1000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "submitterUid",
+        "senderName",
+        "senderEmail",
+        "subject",
+        "message",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "User companion profile and preferences synced across website and desktop."
+    },
+    "/users/{userId}/private/{docId}": {
+      "schema": { "$ref": "#/entities/UserPrivateSettings" },
+      "description": "Private PII and AI endpoint configuration accessible only to owner user or admin."
+    },
+    "/users/{userId}/memories/{memoryId}": {
+      "schema": { "$ref": "#/entities/UserMemory" },
+      "description": "AI character memories belonging to the user."
+    },
+    "/users/{userId}/skills/{skillId}": {
+      "schema": { "$ref": "#/entities/UserSkill" },
+      "description": "Assistant skills synced for the user."
+    },
+    "/users/{userId}/conversations/{messageId}": {
+      "schema": { "$ref": "#/entities/ConversationMessage" },
+      "description": "User conversation messages synced between web and desktop."
+    },
+    "/admins/{userId}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "RBAC admin registry editable only by verified owner."
+    },
+    "/appConfig/{configId}": {
+      "schema": { "$ref": "#/entities/AppPublicConfig" },
+      "description": "Public configuration document (`public`) managed by admins."
+    },
+    "/faqItems/{faqId}": {
+      "schema": { "$ref": "#/entities/AppFaqItem" },
+      "description": "FAQ items managed by admins and publicly readable."
+    },
+    "/reviews/{reviewId}": {
+      "schema": { "$ref": "#/entities/AppReview" },
+      "description": "Reviews where approved items are public and moderation is restricted to admins."
+    },
+    "/purchaseProofs/{proofId}": {
+      "schema": { "$ref": "#/entities/PurchaseProof" },
+      "description": "Proof submissions restricted to submitter or admin."
+    },
+    "/supportTickets/{ticketId}": {
+      "schema": { "$ref": "#/entities/SupportTicket" },
+      "description": "Support tickets restricted to submitter or admin."
+    }
+  }
+}

@@ -1,5 +1,9 @@
 import { drawing } from "../lib/drawings";
 import { triggerWindowsDownload } from "../lib/download";
+import {
+  OFFICIAL_LOGO_SRC,
+  OFFICIAL_PRODUCT_NAME,
+} from "../config/brand";
 
 type FooterLinkItemProps = {
   linkHref: string;
@@ -10,7 +14,7 @@ function FooterLinkItem({ linkHref, linkLabel }: FooterLinkItemProps) {
   return (
     <li className="mt-[calc(.375rem*calc(1-var(--tw-space-y-reverse)))] mb-[calc(.375rem*var(--tw-space-y-reverse))]">
       <a
-        className="text-gray-400 hover:text-white transition-colors duration-300 text-[rgb(156_163_175/var(--tw-text-opacity,1))] inline-block text-[14px] [transition-duration:0.3s] py-1 [@media(prefers-reduced-motion:reduce)]:duration-[0.01ms]! hover:text-[rgb(255_255_255/var(--tw-text-opacity,1))]"
+        className="text-gray-400 hover:text-[#8DC63F] transition-colors duration-300 inline-block text-[14px] py-1"
         href={linkHref}
       >
         {linkLabel}
@@ -24,7 +28,7 @@ const downloadHref = "#download";
 const productNavLinks: FooterLinkItemProps[] = [
   { linkHref: "#about", linkLabel: "AI Character for PC" },
   { linkHref: "#pricing", linkLabel: "Pricing" },
-  { linkHref: "#pricing", linkLabel: "Faizan Service Cloud" },
+  { linkHref: "#app", linkLabel: `${OFFICIAL_PRODUCT_NAME} Web App` },
   { linkHref: downloadHref, linkLabel: "Download" },
   { linkHref: downloadHref, linkLabel: "Releases" },
   { linkHref: "#blog", linkLabel: "Changelog" },
@@ -35,42 +39,41 @@ const resourceNavLinks: FooterLinkItemProps[] = [
   { linkHref: "#about", linkLabel: "Copilot Alternative" },
   { linkHref: "#about", linkLabel: "Cortana Replacement" },
   { linkHref: "#about", linkLabel: "Urdu / Hindi" },
-  { linkHref: downloadHref, linkLabel: "Android and iPhone" },
-  { linkHref: "#pricing", linkLabel: "Is Faizan Service Free?" },
+  { linkHref: "#guide", linkLabel: "User Guide" },
+  { linkHref: "#pricing", linkLabel: `Is ${OFFICIAL_PRODUCT_NAME} Free?` },
 ];
 
 const legalNavLinks: FooterLinkItemProps[] = [
-  { linkHref: "#contact", linkLabel: "Privacy" },
-  { linkHref: "#contact", linkLabel: "Refund" },
-  { linkHref: "#contact", linkLabel: "Delivery" },
+  { linkHref: "#privacy", linkLabel: "Privacy" },
+  { linkHref: "#terms", linkLabel: "Refund" },
+  { linkHref: "#terms", linkLabel: "Delivery" },
 ];
 
 export function Footer() {
   return (
-    <div className="relative bg-black [position:relative] bg-[rgb(0_0_0/var(--tw-bg-opacity,1))]">
+    <div className="relative bg-black">
       <footer
-        id="contact"
-        aria-label="Faizan Service Footer"
-        className="relative z-10 [position:relative] [z-index:10] bg-transparent"
+        aria-label={`${OFFICIAL_PRODUCT_NAME} Footer`}
+        className="relative z-10 bg-transparent"
       >
         <div
           id="get-started"
-          className="[border-top-width:1px] border-[rgba(255,255,255,0.07)]"
+          className="border-t border-white/[0.07]"
         >
-          <div className="[width:100%] max-w-6xl mx-auto py-16 px-6 min-[768px]:py-20">
-            <div className="flex flex-col [display:flex] [flex-direction:column] gap-8 min-[1024px]:flex-row min-[1024px]:items-center min-[1024px]:justify-between">
+          <div className="w-full max-w-6xl mx-auto py-16 px-6 md:py-20">
+            <div className="flex flex-col gap-8 lg:flex-row lg:items-center lg:justify-between">
               <div>
-                <h2 className="text-[1.875rem] font-semibold mb-3 leading-[1.1] tracking-[-0.022em] text-(--text-primary) [text-wrap-style:balance] min-[768px]:text-4xl/10">
+                <h2 className="text-3xl font-semibold mb-3 leading-[1.1] tracking-[-0.022em] text-white md:text-4xl/10">
                   Your desktop is waiting.
                 </h2>
-                <p className="max-w-md text-[0.875rem] leading-[1.65] text-(--text-secondary) font-normal min-[768px]:text-base/6">
-                  Download free. Start free now, and upgrade pricing later from
-                  admin settings.
+                <p className="max-w-md text-sm leading-relaxed text-[#C0C0C0] md:text-base/6">
+                  Download Windows 64-bit Desktop or launch Faizan Service in
+                  your browser now with synchronized cloud memory.
                 </p>
               </div>
-              <div className="flex flex-col gap-4 [display:flex] shrink-0 [flex-direction:column] [gap:1rem] min-[640px]:flex-row">
+              <div className="flex flex-col gap-4 shrink-0 sm:flex-row">
                 <a
-                  className="btn-pill text-[rgb(5,5,8)] bg-[image:initial] [background-position-x:initial] [background-position-y:initial] [background-size:initial] [background-repeat:initial] [background-attachment:initial] [background-origin:initial] [background-clip:initial] bg-[rgb(245,245,247)] [box-shadow:rgba(255,255,255,0.3)_0px_10px_40px_-10px] hover:bg-[image:initial] hover:[background-position-x:initial] hover:[background-position-y:initial] hover:[background-size:initial] hover:[background-repeat:initial] hover:[background-attachment:initial] hover:[background-origin:initial] hover:[background-clip:initial] hover:bg-[rgb(255,255,255)] hover:[transform:translateY(-1px)] hover:[box-shadow:rgba(255,255,255,0.4)_0px_14px_50px_-10px] active:[transform:translateY(0px)_scale(0.98)]"
+                  className="btn-pill text-black bg-gradient-to-r from-[#8DC63F] to-[#00A651] shadow-[0_12px_40px_-10px_rgba(141,198,63,0.4)] hover:brightness-110"
                   href="#download"
                   onClick={(event) => {
                     event.preventDefault();
@@ -87,17 +90,17 @@ export function Footer() {
                     strokeWidth="2"
                     strokeLinecap="round"
                     strokeLinejoin="round"
-                    className="size-[1rem]"
+                    className="size-4"
                   >
                     <use href={drawing("svg/btn-pill.svg#i")} />
                   </svg>
                   {" Download for Windows"}
                 </a>
                 <a
-                  className="btn-pill [border:1px_solid_var(--border-medium)] text-[rgb(245,245,247)] bg-[image:initial] [background-position-x:initial] [background-position-y:initial] [background-size:initial] [background-repeat:initial] [background-attachment:initial] [background-origin:initial] [background-clip:initial] bg-[rgba(255,255,255,0.04)] [backdrop-filter:blur(12px)] hover:bg-[image:initial] hover:[background-position-x:initial] hover:[background-position-y:initial] hover:[background-size:initial] hover:[background-repeat:initial] hover:[background-attachment:initial] hover:[background-origin:initial] hover:[background-clip:initial] hover:bg-[rgba(255,255,255,0.08)] hover:[transform:translateY(-1px)] hover:border-(--border-strong) active:[transform:translateY(0px)_scale(0.98)]"
-                  href="#pricing"
+                  className="btn-pill border border-[#00BFFF]/40 text-white bg-[#00BFFF]/10 hover:bg-[#00BFFF]/20"
+                  href="#app"
                 >
-                  {"Start Free "}
+                  {"Open Web App "}
                   <svg
                     xmlns="http://www.w3.org/2000/svg"
                     width="24"
@@ -108,7 +111,7 @@ export function Footer() {
                     strokeWidth="2"
                     strokeLinecap="round"
                     strokeLinejoin="round"
-                    className="size-[1rem]"
+                    className="size-4"
                   >
                     <use href={drawing("svg/graphic.svg#i")} />
                   </svg>
@@ -117,31 +120,22 @@ export function Footer() {
             </div>
           </div>
         </div>
-        <div className="[border-top-width:1px] border-[rgba(255,255,255,0.07)]">
-          <div className="[width:100%] max-w-6xl mx-auto py-16 px-6">
-            <div className="grid [display:grid] grid-cols-[repeat(1,minmax(0px,1fr))] gap-12 min-[768px]:grid-cols-[repeat(12,minmax(0px,1fr))] min-[768px]:gap-8">
-              <div className="min-[768px]:col-span-4 min-[768px]:pr-10">
+        <div className="border-t border-white/[0.07]">
+          <div className="w-full max-w-6xl mx-auto py-16 px-6">
+            <div className="grid grid-cols-1 gap-12 md:grid-cols-12 md:gap-8">
+              <div className="md:col-span-4 md:pr-10">
                 <a
-                  className="flex items-center group [display:flex] w-fit [align-items:center] gap-2.5"
+                  className="flex items-center group w-fit gap-2.5"
                   href="#home"
                 >
-                  <picture className="contents">
-                    <source
-                      type="image/webp"
-                      srcSet="https://c.animaapp.com/G0RbcNMVWNijjyBLyloJQQ/img/uploaded-asset-1797537315732-0.webp 320w"
-                      sizes="32px"
-                    />
-                    <img
-                      src="https://c.animaapp.com/G0RbcNMVWNijjyBLyloJQQ/img/uploaded-asset-1797537315732-0.webp"
-                      alt="Faizan Service logo"
-                      className="group-hover:scale-110 object-contain [transition-property:transform] ease-in-out duration-150 size-[2rem] [@media(prefers-reduced-motion:reduce)]:duration-[0.01ms]!"
-                      decoding="async"
-                      width="644"
-                      height="644"
-                    />
-                  </picture>
-                  <span className="text-white font-bold tracking-tight text-[0.875rem] leading-5 [font-weight:700] uppercase [letter-spacing:-0.025em] text-[rgb(255_255_255/var(--tw-text-opacity,1))]">
-                    Faizan Service
+                  <img
+                    src={OFFICIAL_LOGO_SRC}
+                    alt={`${OFFICIAL_PRODUCT_NAME} official logo`}
+                    className="group-hover:scale-110 object-contain rounded-lg duration-150 size-8"
+                    decoding="async"
+                  />
+                  <span className="text-white font-bold tracking-tight text-sm uppercase">
+                    {OFFICIAL_PRODUCT_NAME}
                   </span>
                 </a>
                 <p className="text-gray-400 mt-5 max-w-sm text-[14px] leading-relaxed text-[rgb(156_163_175/var(--tw-text-opacity,1))]">
@@ -288,8 +282,8 @@ export function Footer() {
                     ))}
                     <li className="mt-[calc(.375rem*calc(1-var(--tw-space-y-reverse)))] mb-[calc(.375rem*var(--tw-space-y-reverse))]">
                       <a
-                        className="text-gray-400 hover:text-white transition-colors duration-300 text-[14px] text-[rgb(156_163_175/var(--tw-text-opacity,1))] inline-block text-left [transition-duration:0.3s] py-1 [@media(prefers-reduced-motion:reduce)]:duration-[0.01ms]! hover:text-[rgb(255_255_255/var(--tw-text-opacity,1))]"
-                        href="#blog"
+                        className="text-gray-400 hover:text-[#8DC63F] transition-colors duration-300 inline-block text-[14px] text-left py-1"
+                        href="#reviews"
                       >
                         Reviews
                       </a>
@@ -399,8 +393,8 @@ export function Footer() {
                   <ul className="space-y-1.5">
                     <li>
                       <a
-                        className="text-gray-400 hover:text-white transition-colors duration-300 text-[rgb(156_163_175/var(--tw-text-opacity,1))] inline-block text-[14px] [transition-duration:0.3s] py-1 [@media(prefers-reduced-motion:reduce)]:duration-[0.01ms]! hover:text-[rgb(255_255_255/var(--tw-text-opacity,1))]"
-                        href="#contact"
+                        className="text-gray-400 hover:text-[#8DC63F] transition-colors duration-300 inline-block text-[14px] py-1"
+                        href="#terms"
                       >
                         Terms
                       </a>
@@ -421,16 +415,12 @@ export function Footer() {
               {"2026"}
               {" Faizan Service. All rights reserved."}
             </p>
-            <div className="flex items-center [display:flex] [align-items:center] text-[13px] gap-2.5">
-              <span className="text-gray-500 text-[rgb(107_114_128/var(--tw-text-opacity,1))]">
-                {"Crafted for Windows 10 & 11"}
+            <div className="flex items-center text-[13px] gap-2.5">
+              <span className="text-gray-500">
+                Crafted for Windows 10 &amp; 11 (64-bit)
               </span>
-              <span
-                data-l2c-css=""
-                className="w-1.5 h-1.5 rounded-full bg-emerald-500/70 animate-pulse"
-              />
-              <span className="text-gray-400 font-medium text-[rgb(156_163_175/var(--tw-text-opacity,1))]">
-                All systems operational
+              <span className="text-[#8DC63F] font-medium">
+                {OFFICIAL_PRODUCT_NAME}
               </span>
             </div>
           </div>

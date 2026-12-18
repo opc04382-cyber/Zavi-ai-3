@@ -1,44 +1,45 @@
-# Zavi AI — Windows Distribution & GitHub Releases Guide
+# Faizan Service — Windows Distribution & GitHub Releases Guide
 
-## End-User Installation (Windows 10 / 11 64-bit)
-1. Download `Zavi-AI-Setup.exe` from the official Zavi AI Download page or verified GitHub Release.
-2. Double-click `Zavi-AI-Setup.exe`.
-3. Select your installation directory (or keep the default folder).
-4. Keep **Create Desktop Shortcut** and **Create Start Menu Shortcut** checked.
-5. On the final screen, keep **Run Zavi AI** checked and click **Finish** to launch immediately.
-6. To uninstall later, open **Windows Settings → Apps → Installed apps → Zavi AI → Uninstall**.
+## For End Users (Windows 10 / 11 64-bit)
+1. Download `Faizan-Service-Setup.exe` from the official **Faizan Service** Download page (`#download`) or verified GitHub Release.
+2. Double-click `Faizan-Service-Setup.exe`.
+3. Select your installation folder (custom install directory is supported).
+4. Keep **Create Desktop shortcut** and **Create Start Menu shortcut** enabled.
+5. On the final screen, keep **Run Faizan Service** checked and click **Finish** to launch the desktop application immediately.
+6. To uninstall later, open **Windows Settings → Apps → Installed apps → Faizan Service → Uninstall**.
+
+No Node.js, npm, terminal commands, or development tools are required on end-user PCs.
 
 ---
 
-## Publishing `Zavi-AI-Setup.exe` via GitHub Releases (Recommended)
+## Publishing `Faizan-Service-Setup.exe` via GitHub Releases
 
-The repository includes `.github/workflows/build-windows.yml`, which automatically builds `Zavi-AI-Setup.exe` on a clean Windows runner (`windows-latest`) and publishes it to **GitHub Releases**.
+The repository includes `.github/workflows/build-windows.yml`, which automatically builds `Faizan-Service-Setup.exe` on a clean Windows runner (`windows-latest`) and publishes it to **GitHub Releases**.
 
-### Option A: Publish automatically with a version tag
+### Option A: Automated Tag Release (Recommended)
 ```bash
 git add .
-git commit -m "Release Zavi AI v1.0.0"
-git push origin main
+git commit -m "Release Faizan Service v1.0.0"
 git tag v1.0.0
-git push origin v1.0.0
+git push origin main --tags
 ```
 GitHub Actions will:
-1. Install dependencies (`npm install`) and run `npm run typecheck`.
-2. Generate icons (`build/icon.ico`, `build/icon.png`), build Vite (`dist/`), and package `release/Zavi-AI-Setup.exe`.
-3. Create a GitHub Release for `v1.0.0` with `Zavi-AI-Setup.exe` and `SHA256SUMS.txt` attached.
+1. Run `npm install` and `npm run typecheck`.
+2. Generate official FS icons (`build/icon.ico`, `build/icon.png`), build Vite (`dist/`), and package `release/Faizan-Service-Setup.exe`.
+3. Create a GitHub Release for `v1.0.0` with `Faizan-Service-Setup.exe` and `SHA256SUMS.txt` attached.
 
-### Option B: Publish from GitHub Actions UI
-1. Push the repository to GitHub (`opc04382-cyber/Zavi-ai-3`, or update the repository owner/name in **Super Admin → Windows Release & Distribution** and `electron-builder.yml`).
-2. Open **Actions → Build & Publish Windows Installer → Run workflow**.
-3. Enter the release tag (for example `v1.0.0`), ensure **Publish Zavi-AI-Setup.exe to GitHub Releases** is checked, and click **Run workflow**.
+### Option B: Manual GitHub Actions Trigger
+1. Go to your repository on GitHub → **Actions** → **Build & Publish Windows Installer**.
+2. Click **Run workflow**.
+3. Enter the release tag (e.g. `v1.0.0`), ensure **Publish Faizan-Service-Setup.exe to GitHub Releases** is checked, and click **Run workflow**.
 
-### Option C: Build locally on a Windows 10/11 PC and upload manually
+### Option C: Local Windows Build
+On any Windows 10/11 64-bit machine with Node.js 20+:
 ```bash
 npm install
-npm run typecheck
+npm run icons:generate
 npm run dist:win
 ```
-1. Locate `release/Zavi-AI-Setup.exe`.
-2. On GitHub, go to **Releases → Draft a new release**, enter tag `v1.0.0`, attach `release/Zavi-AI-Setup.exe`, and click **Publish release**.
+Upload `release/Faizan-Service-Setup.exe` to **Releases → Draft a new release** on GitHub and publish the release.
 
-Once published as a non-draft, non-prerelease GitHub Release containing `Zavi-AI-Setup.exe`, the official Zavi AI Download Page (`#download`) automatically verifies the release via the GitHub Releases API and displays the direct download link.
+Once a non-draft, non-prerelease GitHub Release containing `Faizan-Service-Setup.exe` is published, the official **Faizan Service Download Page (`#download`)** automatically verifies it and reveals the direct installer link.

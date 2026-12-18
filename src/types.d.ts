@@ -1,14 +1,12 @@
 /// <reference types="vite/client" />
-import type React from "react";
 
 declare module "react" {
-  // The site's CSS custom properties, set inline.
   interface CSSProperties {
     [property: `--${string}`]: string;
   }
 }
 
-export interface ZaviDesktopBridge {
+export interface DesktopBridge {
   isDesktop: boolean;
   platform: string;
   appName: string;
@@ -18,6 +16,7 @@ export interface ZaviDesktopBridge {
 
 declare global {
   interface Window {
-    zaviDesktop?: ZaviDesktopBridge;
+    faizanDesktop?: DesktopBridge;
+    zaviDesktop?: DesktopBridge;
   }
 }

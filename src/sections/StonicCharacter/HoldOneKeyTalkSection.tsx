@@ -182,7 +182,7 @@ export function HoldOneKeyTalkSection() {
       if (!currentlyHolding) {
         return false;
       }
-      setNotchMessage("Zavi AI: Ready on your PC.");
+      setNotchMessage("Faizan Service: Ready on your PC.");
       clearTimerRef.current = window.setTimeout(() => {
         setNotchMessage("");
         clearTimerRef.current = null;

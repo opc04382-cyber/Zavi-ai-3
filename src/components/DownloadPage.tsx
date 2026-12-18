@@ -7,10 +7,16 @@ import {
   formatFileSize,
   formatReleaseDate,
   getActiveReleaseConfig,
+  setRuntimeReleaseOverride,
   type ReleaseVerificationResult,
   verifyLatestWindowsRelease,
 } from "../lib/releaseService";
-import logoUrl from "../assets/faizan-service-logo.svg";
+import {
+  OFFICIAL_INSTALLER_FILENAME,
+  OFFICIAL_LOGO_SRC,
+  OFFICIAL_PRODUCT_NAME,
+} from "../config/brand";
+import { useFirebase } from "../contexts/FirebaseContext";
 
 type DownloadPageProps = {
   onBackHome: () => void;
@@ -20,22 +26,19 @@ const installHighlights = [
   {
     title: "One-Click Desktop Setup",
     description:
-      "Self-contained Windows installer with everything included. No extra runtimes or additional software needed.",
+      "Self-contained Windows installer with everything included. No Node.js, npm, or external software needed.",
   },
   {
     title: "Desktop & Start Menu Shortcuts",
-    description:
-      "Creates clean Zavi AI shortcuts on your Desktop and Start Menu so you can launch it anytime.",
+    description: `Creates branded ${OFFICIAL_PRODUCT_NAME} shortcuts on your Desktop and Start Menu.`,
   },
   {
     title: "Launch Right After Install",
-    description:
-      "Keep the launch option checked on the final setup screen to open Zavi AI immediately.",
+    description: `Keep the launch checkbox enabled on the final wizard screen to open ${OFFICIAL_PRODUCT_NAME} right away.`,
   },
   {
     title: "Standard Windows Uninstall",
-    description:
-      "Manage or remove Zavi AI cleanly at any time from Windows Settings under Installed apps.",
+    description: `Manage or remove ${OFFICIAL_PRODUCT_NAME} cleanly anytime via Windows Settings → Installed apps.`,
   },
 ];
 
@@ -48,35 +51,52 @@ const systemRequirements = [
 ];
 
 export function DownloadPage({ onBackHome }: DownloadPageProps) {
+  const { publicConfig } = useFirebase();
   const [isChecking, setIsChecking] = useState(true);
   const [release, setRelease] = useState<ReleaseVerificationResult | null>(null);
   const [hasAutoStarted, setHasAutoStarted] = useState(false);
 
-  const releaseConfig = getActiveReleaseConfig();
-  const isDesktopApp = Boolean(window.zaviDesktop?.isDesktop);
-  const installedVersion = window.zaviDesktop?.appVersion;
+  const bridge = window.faizanDesktop ?? window.zaviDesktop;
+  const isDesktopApp = Boolean(bridge?.isDesktop);
+  const installedVersion = bridge?.appVersion;
 
-  const checkRelease = useCallback(async (forceRefresh: boolean) => {
-    setIsChecking(true);
-    const result = await verifyLatestWindowsRelease(forceRefresh);
-    setRelease(result);
-    setIsChecking(false);
+  const checkRelease = useCallback(
+    async (forceRefresh: boolean) => {
+      setRuntimeReleaseOverride({
+        githubOwner: publicConfig.githubOwner,
+        githubRepo: publicConfig.githubRepo,
+        installerAssetName: publicConfig.installerAssetName,
+        appVersion: publicConfig.appVersion,
+      });
+      setIsChecking(true);
+      const result = await verifyLatestWindowsRelease(forceRefresh);
+      setRelease(result);
+      setIsChecking(false);
 
-    if (
-      result.status === "verified" &&
-      !window.zaviDesktop?.isDesktop &&
-      consumeAutoDownloadFlag()
-    ) {
-      setHasAutoStarted(true);
-      startVerifiedInstallerDownload(result.downloadUrl, result.assetName);
-    }
-  }, []);
+      if (
+        result.status === "verified" &&
+        !bridge?.isDesktop &&
+        consumeAutoDownloadFlag()
+      ) {
+        setHasAutoStarted(true);
+        startVerifiedInstallerDownload(result.downloadUrl, result.assetName);
+      }
+    },
+    [
+      bridge?.isDesktop,
+      publicConfig.appVersion,
+      publicConfig.githubOwner,
+      publicConfig.githubRepo,
+      publicConfig.installerAssetName,
+    ],
+  );
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "smooth" });
     void checkRelease(false);
   }, [checkRelease]);
 
+  const releaseConfig = getActiveReleaseConfig();
   const activeVersion =
     release?.status === "verified"
       ? release.version
@@ -86,66 +106,67 @@ export function DownloadPage({ onBackHome }: DownloadPageProps) {
     <main className="relative z-10 min-h-screen pt-28 pb-20 px-4 sm:px-6">
       <div
         aria-hidden="true"
-        className="pointer-events-none fixed inset-x-0 top-0 h-[420px] bg-[radial-gradient(ellipse_at_top,rgba(88,207,224,0.12),transparent_70%)]"
+        className="pointer-events-none fixed inset-x-0 top-0 h-[420px] bg-[radial-gradient(ellipse_at_top,rgba(141,198,63,0.14),rgba(0,191,255,0.06)_50%,transparent_75%)]"
       />
 
       <div className="relative mx-auto max-w-5xl space-y-12">
         <div className="text-center space-y-5">
-          <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-3.5 py-1 text-[11px] font-bold uppercase tracking-[0.18em] text-[#a6ecf5]">
-            <span className="size-1.5 rounded-full bg-[#58cfe0]" />
+          <div className="inline-flex items-center gap-2 rounded-full border border-[#8DC63F]/30 bg-[#8DC63F]/10 px-3.5 py-1 text-[11px] font-bold uppercase tracking-[0.18em] text-[#8DC63F]">
+            <span className="size-1.5 rounded-full bg-[#00BFFF]" />
             Official Windows Distribution
           </div>
 
           <div className="flex flex-col items-center gap-4">
-            <div className="flex size-16 items-center justify-center rounded-2xl border border-white/15 bg-white/[0.04] shadow-[0_20px_50px_-15px_rgba(88,207,224,0.35)]">
+            <div className="flex size-18 items-center justify-center rounded-2xl border border-[#8DC63F]/40 bg-black p-1.5 shadow-[0_20px_50px_-15px_rgba(141,198,63,0.4)]">
               <img
-                src={logoUrl}
-                alt="Zavi AI icon"
-                className="size-10 object-contain"
+                src={OFFICIAL_LOGO_SRC}
+                alt={`${OFFICIAL_PRODUCT_NAME} official logo`}
+                className="size-full rounded-xl object-contain"
               />
             </div>
 
-            <h1 className="bg-[linear-gradient(to_bottom,#ffffff,#ffffff_55%,rgba(255,255,255,0.6))] bg-clip-text text-[clamp(2.2rem,5vw,3.75rem)] font-semibold leading-[1.06] tracking-[-0.04em] text-transparent">
-              Download Zavi AI for Windows
+            <h1 className="bg-[linear-gradient(to_bottom,#ffffff,#ffffff_60%,#C0C0C0)] bg-clip-text text-[clamp(2.2rem,5vw,3.75rem)] font-semibold leading-[1.06] tracking-[-0.04em] text-transparent">
+              Download {OFFICIAL_PRODUCT_NAME} for Windows
             </h1>
           </div>
 
-          <p className="mx-auto max-w-2xl text-base leading-relaxed text-[#a1a1a6] sm:text-lg">
+          <p className="mx-auto max-w-2xl text-base leading-relaxed text-[#C0C0C0] sm:text-lg">
             The AI character that lives inside your Windows PC. Install once,
-            launch from your Desktop or Start Menu, and talk naturally anytime.
+            launch from your Desktop or Start Menu, and sync effortlessly with
+            your {OFFICIAL_PRODUCT_NAME} Cloud account.
           </p>
 
           {isDesktopApp ? (
-            <div className="inline-flex items-center gap-2 rounded-full border border-emerald-400/30 bg-emerald-500/10 px-4 py-1.5 text-xs font-semibold text-emerald-200">
-              <span className="size-2 rounded-full bg-emerald-400" />
-              Running Zavi AI Desktop v{installedVersion} on Windows
+            <div className="inline-flex items-center gap-2 rounded-full border border-[#8DC63F]/40 bg-[#8DC63F]/10 px-4 py-1.5 text-xs font-semibold text-[#8DC63F]">
+              <span className="size-2 rounded-full bg-[#00A651]" />
+              Running {OFFICIAL_PRODUCT_NAME} Desktop v{installedVersion} on Windows
             </div>
           ) : null}
         </div>
 
         <section
           aria-label="Official Windows Installer Release"
-          className="lt-glass overflow-hidden rounded-3xl border border-white/12 p-6 sm:p-10"
+          className="lt-glass overflow-hidden rounded-3xl border border-[#8DC63F]/25 p-6 sm:p-10"
         >
           <div className="grid gap-8 lg:grid-cols-[1.25fr_0.9fr] lg:items-center">
             <div className="space-y-6">
               <div className="flex flex-wrap items-center gap-2.5">
-                <span className="rounded-full border border-blue-400/25 bg-blue-500/10 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.16em] text-blue-200">
+                <span className="rounded-full border border-[#00BFFF]/30 bg-[#00BFFF]/10 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.16em] text-[#00BFFF]">
                   {activeVersion} · Stable
                 </span>
-                <span className="rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 text-[11px] font-semibold text-gray-300">
+                <span className="rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 text-[11px] font-semibold text-[#C0C0C0]">
                   Windows 10 &amp; 11 (64-bit)
                 </span>
                 {release?.status === "verified" ? (
-                  <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/25 bg-emerald-500/10 px-3 py-1 text-[11px] font-semibold text-emerald-200">
-                    <span className="size-1.5 rounded-full bg-emerald-400" />
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-[#8DC63F]/35 bg-[#8DC63F]/10 px-3 py-1 text-[11px] font-semibold text-[#8DC63F]">
+                    <span className="size-1.5 rounded-full bg-[#8DC63F]" />
                     Verified Release
                   </span>
                 ) : null}
               </div>
 
               {isChecking ? (
-                <div className="rounded-2xl border border-white/10 bg-black/40 p-5 text-sm text-gray-300">
+                <div className="rounded-2xl border border-white/10 bg-black/40 p-5 text-sm text-[#C0C0C0]">
                   Checking official release availability for Windows 64-bit...
                 </div>
               ) : release?.status === "verified" ? (
@@ -154,7 +175,7 @@ export function DownloadPage({ onBackHome }: DownloadPageProps) {
                     <h2 className="text-2xl font-semibold tracking-tight text-white sm:text-3xl">
                       {release.releaseName}
                     </h2>
-                    <p className="mt-2 text-sm leading-relaxed text-gray-300">
+                    <p className="mt-2 text-sm leading-relaxed text-[#C0C0C0]">
                       {hasAutoStarted
                         ? "Your download has started automatically. If it did not begin, use the direct download button below."
                         : "Ready for direct installation on Windows 10 and Windows 11 (64-bit)."}
@@ -167,7 +188,7 @@ export function DownloadPage({ onBackHome }: DownloadPageProps) {
                       download={release.assetName}
                       rel="noopener noreferrer"
                       onClick={(event) => {
-                        if (window.zaviDesktop?.isDesktop) {
+                        if (bridge?.isDesktop) {
                           event.preventDefault();
                         }
                         startVerifiedInstallerDownload(
@@ -175,7 +196,7 @@ export function DownloadPage({ onBackHome }: DownloadPageProps) {
                           release.assetName,
                         );
                       }}
-                      className="btn-pill inline-flex items-center justify-center gap-3 bg-[#f5f5f7] px-7 py-4 text-base font-semibold text-[#050508] shadow-[0_10px_40px_-10px_rgba(255,255,255,0.35)] transition-all hover:bg-white hover:-translate-y-0.5"
+                      className="btn-pill inline-flex items-center justify-center gap-3 bg-gradient-to-r from-[#8DC63F] to-[#00A651] px-7 py-4 text-base font-semibold text-black shadow-[0_12px_40px_-10px_rgba(141,198,63,0.45)] transition-all hover:brightness-110 hover:-translate-y-0.5"
                     >
                       <svg
                         xmlns="http://www.w3.org/2000/svg"
@@ -223,15 +244,15 @@ export function DownloadPage({ onBackHome }: DownloadPageProps) {
                     <h2 className="text-2xl font-semibold tracking-tight text-white sm:text-3xl">
                       Official Release Pending Verification
                     </h2>
-                    <p className="mt-2 text-sm leading-relaxed text-gray-300">
+                    <p className="mt-2 text-sm leading-relaxed text-[#C0C0C0]">
                       The Windows 64-bit installer (
                       <span className="font-medium text-white">
                         {releaseConfig.installerAssetName}
                       </span>
-                      ) for Zavi AI {activeVersion} has not been published to the
-                      official release channel yet. To protect users, a direct
-                      download link is only shown once the uploaded installer is
-                      verified.
+                      ) for {OFFICIAL_PRODUCT_NAME} {activeVersion} has not been
+                      published to the official GitHub Release channel yet. A
+                      verified direct link will appear automatically once
+                      uploaded.
                     </p>
                   </div>
 
@@ -244,10 +265,16 @@ export function DownloadPage({ onBackHome }: DownloadPageProps) {
                     <button
                       type="button"
                       onClick={() => void checkRelease(true)}
-                      className="rounded-full bg-white px-6 py-3 text-sm font-semibold text-black transition-colors hover:bg-gray-100"
+                      className="rounded-full bg-[#8DC63F] px-6 py-3 text-sm font-semibold text-black transition-colors hover:bg-[#00A651] hover:text-white"
                     >
                       Check Again
                     </button>
+                    <a
+                      href="#app"
+                      className="rounded-full border border-[#00BFFF]/40 bg-[#00BFFF]/10 px-6 py-3 text-sm font-semibold text-[#00BFFF] transition-colors hover:bg-[#00BFFF]/20"
+                    >
+                      Use Web Workspace Now
+                    </a>
                     <button
                       type="button"
                       onClick={onBackHome}
@@ -260,15 +287,17 @@ export function DownloadPage({ onBackHome }: DownloadPageProps) {
               )}
             </div>
 
-            <div className="rounded-2xl border border-white/10 bg-black/50 p-6 space-y-5">
-              <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-gray-400">
+            <div className="rounded-2xl border border-white/10 bg-black/60 p-6 space-y-5">
+              <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#8DC63F]">
                 Release Information
               </p>
 
               <dl className="divide-y divide-white/10 text-sm">
                 <div className="flex items-center justify-between py-2.5 gap-4">
                   <dt className="text-gray-400">Application</dt>
-                  <dd className="font-semibold text-white">Zavi AI</dd>
+                  <dd className="font-semibold text-white">
+                    {OFFICIAL_PRODUCT_NAME}
+                  </dd>
                 </div>
                 <div className="flex items-center justify-between py-2.5 gap-4">
                   <dt className="text-gray-400">Version</dt>
@@ -306,8 +335,10 @@ export function DownloadPage({ onBackHome }: DownloadPageProps) {
                 </div>
                 <div className="flex items-center justify-between py-2.5 gap-4">
                   <dt className="text-gray-400">Edition</dt>
-                  <dd className="font-semibold text-emerald-300">
-                    Free Release
+                  <dd className="font-semibold text-[#8DC63F]">
+                    {publicConfig.freeReleaseActive
+                      ? "Free Release"
+                      : publicConfig.lifetimePriceLabel}
                   </dd>
                 </div>
               </dl>
@@ -336,7 +367,7 @@ export function DownloadPage({ onBackHome }: DownloadPageProps) {
               className="rounded-2xl border border-white/10 bg-white/[0.03] p-5 space-y-2"
             >
               <h3 className="text-sm font-semibold text-white">{item.title}</h3>
-              <p className="text-xs leading-relaxed text-gray-400">
+              <p className="text-xs leading-relaxed text-[#C0C0C0]">
                 {item.description}
               </p>
             </div>
@@ -351,21 +382,21 @@ export function DownloadPage({ onBackHome }: DownloadPageProps) {
             <h2 className="text-lg font-semibold text-white">
               How to Install on Windows
             </h2>
-            <ol className="space-y-3 text-sm text-gray-300">
+            <ol className="space-y-3 text-sm text-[#C0C0C0]">
               <li className="flex gap-3">
-                <span className="flex size-6 shrink-0 items-center justify-center rounded-full border border-white/15 bg-white/[0.06] text-xs font-bold text-white">
+                <span className="flex size-6 shrink-0 items-center justify-center rounded-full border border-[#8DC63F]/40 bg-[#8DC63F]/15 text-xs font-bold text-[#8DC63F]">
                   1
                 </span>
                 <span>
                   Download and open{" "}
                   <span className="font-semibold text-white">
-                    Zavi-AI-Setup.exe
+                    {OFFICIAL_INSTALLER_FILENAME}
                   </span>{" "}
                   on your Windows 10 or Windows 11 PC.
                 </span>
               </li>
               <li className="flex gap-3">
-                <span className="flex size-6 shrink-0 items-center justify-center rounded-full border border-white/15 bg-white/[0.06] text-xs font-bold text-white">
+                <span className="flex size-6 shrink-0 items-center justify-center rounded-full border border-[#8DC63F]/40 bg-[#8DC63F]/15 text-xs font-bold text-[#8DC63F]">
                   2
                 </span>
                 <span>
@@ -374,11 +405,14 @@ export function DownloadPage({ onBackHome }: DownloadPageProps) {
                 </span>
               </li>
               <li className="flex gap-3">
-                <span className="flex size-6 shrink-0 items-center justify-center rounded-full border border-white/15 bg-white/[0.06] text-xs font-bold text-white">
+                <span className="flex size-6 shrink-0 items-center justify-center rounded-full border border-[#8DC63F]/40 bg-[#8DC63F]/15 text-xs font-bold text-[#8DC63F]">
                   3
                 </span>
                 <span>
-                  Keep <span className="font-semibold text-white">Run Zavi AI</span>{" "}
+                  Keep{" "}
+                  <span className="font-semibold text-white">
+                    Run {OFFICIAL_PRODUCT_NAME}
+                  </span>{" "}
                   checked on the final setup screen to launch automatically.
                 </span>
               </li>
