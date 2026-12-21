@@ -13,7 +13,7 @@ files:
   - build/icon.png
   - build/icon.ico
   - package.json
-  - "!node_modules/**/*"
+  - "!node_modules/.cache/**/*"
 
 publish:
   provider: github
