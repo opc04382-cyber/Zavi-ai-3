@@ -1,9 +1,9 @@
 {
   "name": "faizan-service",
-  "productName": "Faizan Service",
+  "productName": "Zavi AI",
   "version": "1.0.0",
-  "description": "Faizan Service — The AI Character That Lives in Your PC",
-  "author": "Faizan Service",
+  "description": "Zavi AI — The AI desktop companion by Faizan Services",
+  "author": "Faizan Services",
   "private": true,
   "type": "module",
   "main": "electron/main.cjs",
