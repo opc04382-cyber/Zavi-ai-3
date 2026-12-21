@@ -1,6 +1,7 @@
 const { app, BrowserWindow, Menu, ipcMain, shell } = require("electron");
 const fs = require("node:fs");
 const path = require("node:path");
+const { isAllowedExternalUrl, getLocalDevUrl, createNavigationPolicy, isTrustedSender } = require("./navigation-policy.cjs");
 
 const APP_NAME = "Faizan Service";
 const APP_ID = "com.faizanservice.desktop";
@@ -11,6 +12,13 @@ if (process.platform === "win32") {
 }
 
 let mainWindow = null;
+const distIndexPath = path.join(__dirname, "../dist/index.html");
+const devServerUrl = getLocalDevUrl(process.env.ELECTRON_RENDERER_URL, app.isPackaged);
+const isTrustedNavigation = createNavigationPolicy(distIndexPath, devServerUrl);
+
+function openExternalSafely(url) {
+  return shell.openExternal(url).then(() => true, () => false);
+}
 
 function resolveAppIcon() {
   const icoPath = path.join(__dirname, "../build/icon.ico");
@@ -25,21 +33,8 @@ function resolveAppIcon() {
   return undefined;
 }
 
-function isAllowedExternalUrl(targetUrl) {
-  try {
-    const parsed = new URL(targetUrl);
-    return (
-      parsed.protocol === "https:" ||
-      parsed.protocol === "http:" ||
-      parsed.protocol === "mailto:"
-    );
-  } catch {
-    return false;
-  }
-}
-
 function buildAppMenu() {
-  const isDev = Boolean(process.env.ELECTRON_RENDERER_URL);
+  const isDev = Boolean(devServerUrl);
 
   const template = [
     {
@@ -134,9 +129,6 @@ function buildAppMenu() {
 }
 
 function createMainWindow() {
-  const distIndexPath = path.join(__dirname, "../dist/index.html");
-  const devServerUrl = process.env.ELECTRON_RENDERER_URL;
-
   mainWindow = new BrowserWindow({
     width: 1280,
     height: 820,
@@ -162,24 +154,25 @@ function createMainWindow() {
 
   mainWindow.webContents.setWindowOpenHandler(({ url }) => {
     if (isAllowedExternalUrl(url)) {
-      void shell.openExternal(url);
+      void openExternalSafely(url);
     }
     return { action: "deny" };
   });
 
   mainWindow.webContents.on("will-navigate", (event, url) => {
-    const isFileUrl = url.startsWith("file://");
-    const isLocalDev = Boolean(devServerUrl && url.startsWith(devServerUrl));
-    if (!isFileUrl && !isLocalDev) {
-      event.preventDefault();
-      if (isAllowedExternalUrl(url)) {
-        void shell.openExternal(url);
-      }
-    }
+    const target = typeof url === "string" ? url : event.url;
+    if (isTrustedNavigation(target)) return;
+    event.preventDefault();
+    if (isAllowedExternalUrl(target)) void openExternalSafely(target);
+  });
+
+  mainWindow.webContents.on("will-redirect", (event, url) => {
+    const target = typeof url === "string" ? url : event.url;
+    if (!isTrustedNavigation(target)) event.preventDefault();
   });
 
   if (devServerUrl) {
-    void mainWindow.loadURL(devServerUrl);
+    void mainWindow.loadURL(devServerUrl.href);
   } else {
     void mainWindow.loadFile(distIndexPath, { hash: "#app" }).catch((err) => {
       console.error("Failed to load production bundle:", distIndexPath, err);
@@ -206,12 +199,11 @@ if (!gotSingleInstanceLock) {
   });
 
   app.whenReady().then(() => {
-    ipcMain.handle("faizan:open-external", async (_event, url) => {
-      if (typeof url === "string" && isAllowedExternalUrl(url)) {
-        await shell.openExternal(url);
-        return true;
-      }
-      return false;
+    ipcMain.handle("faizan:open-external", async (event, url) => {
+      if (!mainWindow || mainWindow.isDestroyed() ||
+          !isTrustedSender(event, mainWindow.webContents, isTrustedNavigation) ||
+          !isAllowedExternalUrl(url)) return false;
+      return openExternalSafely(url);
     });
 
     buildAppMenu();
