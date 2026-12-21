@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useFirebase } from "../contexts/FirebaseContext";
+import { useSupabaseAuth } from "../contexts/SupabaseContext";
 import { OFFICIAL_LOGO_SRC, OFFICIAL_PRODUCT_NAME } from "../config/brand";
 import { notifyApp } from "../lib/notify";
 
@@ -13,7 +13,7 @@ export function AuthModal() {
     signInWithEmail,
     signUpWithEmail,
     publicConfig,
-  } = useFirebase();
+  } = useSupabaseAuth();
 
   const [mode, setMode] = useState<"signin" | "signup">(authModalMode);
   const [name, setName] = useState("");
