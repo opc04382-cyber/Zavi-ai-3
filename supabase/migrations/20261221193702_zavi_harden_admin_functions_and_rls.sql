@@ -114,3 +114,5 @@ create policy voice_catalog_admin_update on public.voice_catalog for update to a
 create policy voice_catalog_admin_delete on public.voice_catalog for delete to authenticated using((select private.is_zavi_admin()));
 drop policy if exists pro_settings_admin_write on public.pro_settings;
 create policy pro_settings_admin_update on public.pro_settings for update to authenticated using((select private.is_zavi_admin())) with check((select private.is_zavi_admin()));
+
+drop function if exists public.current_zavi_role();
