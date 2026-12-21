@@ -22,7 +22,7 @@ interface SupabaseAuthContextValue {
   openAuthModal:(mode?:AuthModalMode)=>void; closeAuthModal:()=>void;
   signInWithGoogle:()=>Promise<void>; signInWithEmail:(email:string,password:string)=>Promise<void>;
   signUpWithEmail:(name:string,email:string,password:string)=>Promise<void>;
-  resendVerificationEmail:()=>Promise<void>; refreshUserState:()=>Promise<void>;
+  resendVerificationEmail:(email?:string)=>Promise<void>; refreshUserState:()=>Promise<void>;
   logout:()=>Promise<void>; reloadPublicConfig:()=>Promise<void>;
 }
 const AuthContext=createContext<SupabaseAuthContextValue|null>(null);
@@ -115,9 +115,9 @@ export function SupabaseProvider({children}:{children:ReactNode}){
     if(data.user)await hydrateUserRecords(data.user);
     setIsAuthModalOpen(false);
   },[hydrateUserRecords]);
-  const resendVerificationEmail=useCallback(async()=>{
-    const email=user?.email;
-    if(!email)throw new Error("Sign up with an email address first.");
+  const resendVerificationEmail=useCallback(async(targetEmail?:string)=>{
+    const email=(targetEmail || user?.email || "").trim();
+    if(!email)throw new Error("Enter your account email address first.");
     const {error}=await requireSupabase().auth.resend({type:"signup",email});
     if(error)throw error;
   },[user]);
