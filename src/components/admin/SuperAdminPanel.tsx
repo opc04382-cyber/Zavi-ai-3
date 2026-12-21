@@ -13,7 +13,7 @@ import {
   Trash2,
   Users,
 } from "lucide-react";
-import { useFirebase } from "../../contexts/FirebaseContext";
+import { useSupabaseAuth } from "../../contexts/SupabaseContext";
 import { supabaseUrl } from "../../lib/supabase";
 import {
   deleteFaqItem,
@@ -80,7 +80,7 @@ export function SuperAdminPanel({
     openAuthModal,
     logout,
     reloadPublicConfig,
-  } = useFirebase();
+  } = useSupabaseAuth();
 
   const [activeTab, setActiveTab] = useState<AdminTab>("overview");
   const [configDraft, setConfigDraft] = useState<AppPublicConfig>(publicConfig);
