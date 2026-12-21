@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useFirebase } from "../contexts/FirebaseContext";
+import { useSupabaseAuth } from "../contexts/SupabaseContext";
 import { submitPurchaseProof } from "../lib/dataService";
 import { notifyApp } from "../lib/notify";
 import { OFFICIAL_LOGO_SRC, OFFICIAL_PRODUCT_NAME } from "../config/brand";
@@ -13,7 +13,7 @@ export function ProofSubmissionModal({
   isOpen,
   onClose,
 }: ProofSubmissionModalProps) {
-  const { user, isVerified, openAuthModal } = useFirebase();
+  const { user, isVerified, openAuthModal } = useSupabaseAuth();
   const [payerName, setPayerName] = useState("");
   const [whatsappNumber, setWhatsappNumber] = useState("");
   const [transactionReference, setTransactionReference] = useState("");
