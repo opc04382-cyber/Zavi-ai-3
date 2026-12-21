@@ -191,7 +191,7 @@ export async function upsertFaqItem(input:{id?:string;question:string;answer:str
   const row={question:clip(input.question,240),answer:clip(input.answer,2000),category:clip(input.category||"General",64),
     order_index:Math.trunc(input.order),updated_at:new Date().toISOString()};
   if(input.id){const {error}=await db().from("faq_items").update(row).eq("id",input.id);fail(error);return input.id;}
-  const {data,error}=await db().from("faq_items").insert(row).select("id").single();fail(error);return data.id;
+  const {data,error}=await db().from("faq_items").insert(row).select("id").single();fail(error);return requireData(data,"Supabase did not return the created record.").id;
 }
 export async function deleteFaqItem(id:string):Promise<void>{const {error}=await db().from("faq_items").delete().eq("id",id);fail(error);}
 export async function listApprovedReviews():Promise<AppReview[]>{
@@ -203,7 +203,7 @@ export async function listAllReviewsAdmin():Promise<AppReview[]>{
 export async function submitReview(uid:string,input:{authorName:string;platformLabel:string;rating:number;quote:string}):Promise<string>{
   const {data,error}=await db().from("reviews").insert({author_uid:uid,author_name:clip(input.authorName,80),
     platform_label:clip(input.platformLabel||"Windows · Zavi AI",60),rating:Math.min(5,Math.max(1,Math.round(input.rating))),
-    quote:clip(input.quote,600),status:"pending"}).select("id").single();fail(error);return data.id;
+    quote:clip(input.quote,600),status:"pending"}).select("id").single();fail(error);return requireData(data,"Supabase did not return the created record.").id;
 }
 export async function moderateReview(id:string,status:"pending"|"approved"|"rejected"):Promise<void>{
   const {error}=await db().from("reviews").update({status,updated_at:new Date().toISOString()}).eq("id",id);fail(error);
@@ -211,7 +211,7 @@ export async function moderateReview(id:string,status:"pending"|"approved"|"reje
 export async function submitPurchaseProof(uid:string,input:{payerName:string;whatsappNumber:string;transactionReference:string;amountPaid:string;planName:string}):Promise<string>{
   const {data,error}=await db().from("purchase_proofs").insert({submitter_uid:uid,payer_name:clip(input.payerName||"Zavi AI User",80),
     whatsapp_number:clip(input.whatsappNumber,40),transaction_reference:clip(input.transactionReference,120),
-    amount_paid:clip(input.amountPaid,60),plan_name:clip(input.planName,60),status:"pending",owner_note:""}).select("id").single();fail(error);return data.id;
+    amount_paid:clip(input.amountPaid,60),plan_name:clip(input.planName,60),status:"pending",owner_note:""}).select("id").single();fail(error);return requireData(data,"Supabase did not return the created record.").id;
 }
 export async function listPurchaseProofsAdmin():Promise<PurchaseProofDoc[]>{
   const {data,error}=await db().from("purchase_proofs").select("*").order("created_at",{ascending:false}).limit(50);fail(error);return (data||[]).map(mapProof);
@@ -222,7 +222,7 @@ export async function moderatePurchaseProof(id:string,status:"pending"|"approved
 export async function submitSupportTicket(uid:string,input:{senderName:string;senderEmail:string;subject:string;message:string}):Promise<string>{
   const {data,error}=await db().from("support_tickets").insert({submitter_uid:uid,sender_name:clip(input.senderName,80),
     sender_email:clip(input.senderEmail,160),subject:clip(input.subject,140),message:clip(input.message,2000),
-    status:"open",admin_reply:""}).select("id").single();fail(error);return data.id;
+    status:"open",admin_reply:""}).select("id").single();fail(error);return requireData(data,"Supabase did not return the created record.").id;
 }
 export async function listMySupportTickets(uid:string):Promise<SupportTicketDoc[]>{
   const {data,error}=await db().from("support_tickets").select("*").eq("submitter_uid",uid).order("created_at",{ascending:false}).limit(20);fail(error);return (data||[]).map(mapTicket);
