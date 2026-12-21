@@ -20,7 +20,7 @@ import {
   VolumeX,
   Zap,
 } from "lucide-react";
-import { useFirebase } from "../contexts/FirebaseContext";
+import { useSupabaseAuth } from "../contexts/SupabaseContext";
 import {
   OFFICIAL_LOGO_SRC,
   OFFICIAL_PRODUCT_NAME,
@@ -107,7 +107,7 @@ export function FaizanWorkspace({
     resendVerificationEmail,
     refreshUserState,
     logout,
-  } = useFirebase();
+  } = useSupabaseAuth();
 
   const [activeTab, setActiveTab] = useState<WorkspaceTab>("companion");
   const [memories, setMemories] = useState<UserMemory[]>([]);
