@@ -14,7 +14,7 @@ import {
   Users,
 } from "lucide-react";
 import { useFirebase } from "../../contexts/FirebaseContext";
-import { firebaseConfig } from "../../lib/firebase";
+import { supabaseUrl } from "../../lib/supabase";
 import {
   deleteFaqItem,
   grantAdminRole,
@@ -364,13 +364,13 @@ export function SuperAdminPanel({
           <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
             <div className="rounded-2xl border border-[#8DC63F]/25 bg-[#070b09] p-5 space-y-2">
               <p className="text-[11px] uppercase tracking-[0.18em] text-[#8DC63F]">
-                Firebase Project
+                Supabase Project
               </p>
               <p className="text-sm font-semibold text-white break-all">
-                {firebaseConfig.projectId}
+                {supabaseUrl?.replace('https://','').replace('.supabase.co','') || 'Not configured'}
               </p>
               <p className="text-xs text-[#C0C0C0]">
-                DB: {firebaseConfig.firestoreDatabaseId}
+                Database: PostgreSQL · Supabase Cloud
               </p>
             </div>
             <div className="rounded-2xl border border-white/10 bg-[#070b09] p-5 space-y-2">
