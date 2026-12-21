@@ -71,14 +71,13 @@ export function AuthModal() {
       }
     } catch (err) {
       const raw = err instanceof Error ? err.message : String(err);
-      if (raw.includes("auth/operation-not-allowed")) {
-        setError(
-          "Email/Password provider is not yet enabled in Firebase Console -> Authentication -> Sign-in method. Please use Google Sign-In or enable Email/Password in Firebase Console.",
-        );
-      } else if (raw.includes("auth/invalid-credential") || raw.includes("auth/wrong-password")) {
-        setError("Incorrect email or password.");
-      } else if (raw.includes("auth/email-already-in-use")) {
-        setError("An account with this email already exists. Try Sign In instead.");
+      const normalized = raw.toLowerCase();
+      if (normalized.includes("invalid login credentials")) {
+        setError("Incorrect email or password. If you are new, create a free account first.");
+      } else if (normalized.includes("email not confirmed")) {
+        setError("Please verify your email from your inbox, then sign in again.");
+      } else if (normalized.includes("user already registered")) {
+        setError("This email already has an account. Switch to Sign In.");
       } else {
         setError(raw);
       }
