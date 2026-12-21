@@ -14,7 +14,7 @@ import type { AppPublicConfig, UserPrivateSettings, UserProfile } from "../types
 type AuthModalMode = "signin" | "signup";
 type AppAuthUser = User & { uid: string; emailVerified: boolean; displayName: string | null; photoURL: string | null };
 const toAppUser = (u: User | null): AppAuthUser | null => u ? ({ ...u, uid: u.id, emailVerified: !!u.email_confirmed_at || u.app_metadata?.provider === "google", displayName: (u.user_metadata?.full_name || u.user_metadata?.name || null) as string | null, photoURL: (u.user_metadata?.avatar_url || null) as string | null }) : null;
-interface SupabaseSupabaseAuthContextValue {
+interface SupabaseAuthContextValue {
   authReady:boolean; user:AppAuthUser|null; profile:UserProfile|null;
   privateSettings:UserPrivateSettings|null; publicConfig:AppPublicConfig;
   isAdminUser:boolean; isBootstrappedOwner:boolean; isVerified:boolean;
