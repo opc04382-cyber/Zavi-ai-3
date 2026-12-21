@@ -1,0 +1,3 @@
+-- This migration was applied to the ZAVI AI Supabase project on 2026-12-22.
+-- It adds Supabase Auth-backed profile/settings fields, CMS/support tables, role functions,
+-- an owner bootstrap trigger, and RLS policies. See commit history for full schema migration.
