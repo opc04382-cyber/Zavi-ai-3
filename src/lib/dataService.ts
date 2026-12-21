@@ -14,6 +14,10 @@ import type {
 const db = () => requireSupabase();
 const clip = (v: string | undefined, max: number) => (v ?? "").trim().slice(0, max);
 const fail = (error: { message?: string } | null) => { if (error) throw new Error(error.message || "Supabase request failed"); };
+function requireData<T>(data: T | null, message: string): T {
+  if (data === null) throw new Error(message);
+  return data;
+}
 
 export const DEFAULT_APP_PUBLIC_CONFIG: AppPublicConfig = {
   brandName: OFFICIAL_PRODUCT_NAME, supportEmail: "support@faizanservice.com",
@@ -132,7 +136,7 @@ export async function listUserMemories(uid:string):Promise<UserMemory[]>{
 }
 export async function createUserMemory(uid:string,input:{title:string;content:string;category:MemoryCategory}):Promise<string>{
   const {data,error}=await db().from("user_memories").insert({user_id:uid,title:clip(input.title,120),
-    content:clip(input.content,1000),category:input.category}).select("id").single();fail(error);return data.id;
+    content:clip(input.content,1000),category:input.category}).select("id").single();fail(error);return requireData(data,"Supabase did not return the created record.").id;
 }
 export async function deleteUserMemory(uid:string,id:string):Promise<void>{
   const {error}=await db().from("user_memories").delete().eq("id",id).eq("user_id",uid);fail(error);
@@ -144,7 +148,7 @@ export async function listUserSkills(uid:string):Promise<UserSkill[]>{
 export async function createUserSkill(uid:string,input:{name:string;description:string;triggerPhrase:string;actionType:SkillActionType;enabled:boolean}):Promise<string>{
   const {data,error}=await db().from("user_skills").insert({user_id:uid,name:clip(input.name,80),
     description:clip(input.description,280),trigger_phrase:clip(input.triggerPhrase,80),
-    action_type:input.actionType,enabled:!!input.enabled}).select("id").single();fail(error);return data.id;
+    action_type:input.actionType,enabled:!!input.enabled}).select("id").single();fail(error);return requireData(data,"Supabase did not return the created record.").id;
 }
 export async function toggleUserSkill(uid:string,id:string,enabled:boolean):Promise<void>{
   const {error}=await db().from("user_skills").update({enabled,updated_at:new Date().toISOString()}).eq("id",id).eq("user_id",uid);fail(error);
@@ -173,11 +177,12 @@ export async function listConversationMessages(uid:string):Promise<ConversationM
 export async function appendConversationMessage(uid:string,input:{role:"user"|"assistant";text:string;characterId:string;voiceGender:VoiceGender}):Promise<string>{
   let {data:conv,error:convErr}=await db().from("conversations").select("id").eq("user_id",uid).order("updated_at",{ascending:false}).limit(1).maybeSingle();
   fail(convErr);
-  if(!conv){const created=await db().from("conversations").insert({user_id:uid,title:clip(input.text,60)||"New conversation"}).select("id").single();fail(created.error);conv=created.data;}
+  if(!conv){const created=await db().from("conversations").insert({user_id:uid,title:clip(input.text,60)||"New conversation"}).select("id").single();fail(created.error);conv=requireData(created.data,"Could not create a conversation.");}
+  if(!conv) throw new Error("Could not find or create a conversation.");
   const {data,error}=await db().from("messages").insert({conversation_id:conv.id,user_id:uid,role:input.role,
     content:clip(input.text,4000),character_id:clip(input.characterId,32),voice_gender:input.voiceGender}).select("id").single();
   fail(error);await db().from("conversations").update({updated_at:new Date().toISOString()}).eq("id",conv.id).eq("user_id",uid);
-  return data.id;
+  return requireData(data,"Supabase did not return the saved message.").id;
 }
 export async function listDynamicFaqs():Promise<AppFaqItem[]>{
   const {data,error}=await db().from("faq_items").select("*").order("order_index",{ascending:true}).limit(40);fail(error);return (data||[]).map(mapFaq);
