@@ -2,7 +2,7 @@ import { createRoot } from "react-dom/client";
 import { StrictMode } from "react";
 import App from "./App";
 import { ErrorBoundary } from "./components/ErrorBoundary";
-import { FirebaseProvider } from "./contexts/FirebaseContext";
+import { SupabaseProvider } from "./contexts/SupabaseContext";
 import "./style.css";
 
 function setAttributes(element: Element, attributes: Record<string, string>) {
@@ -30,9 +30,9 @@ if (!rootElement) {
 createRoot(rootElement).render(
   <StrictMode>
     <ErrorBoundary>
-      <FirebaseProvider>
+      <SupabaseProvider>
         <App />
-      </FirebaseProvider>
+      </SupabaseProvider>
     </ErrorBoundary>
   </StrictMode>,
 );
