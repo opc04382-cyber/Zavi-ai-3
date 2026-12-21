@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useFirebase } from "../contexts/FirebaseContext";
+import { useSupabaseAuth } from "../contexts/SupabaseContext";
 import { submitSupportTicket } from "../lib/dataService";
 import { notifyApp } from "../lib/notify";
 import { OFFICIAL_PRODUCT_NAME } from "../config/brand";
@@ -7,7 +7,7 @@ import { OFFICIAL_PRODUCT_NAME } from "../config/brand";
 type LegalTab = "contact" | "terms" | "privacy";
 
 export function ContactAndLegalSection() {
-  const { user, isVerified, publicConfig, openAuthModal } = useFirebase();
+  const { user, isVerified, publicConfig, openAuthModal } = useSupabaseAuth();
   const [activeTab, setActiveTab] = useState<LegalTab>("contact");
   const [senderName, setSenderName] = useState("");
   const [senderEmail, setSenderEmail] = useState("");
