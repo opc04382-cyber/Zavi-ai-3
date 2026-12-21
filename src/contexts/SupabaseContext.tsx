@@ -25,7 +25,7 @@ interface SupabaseSupabaseAuthContextValue {
   resendVerificationEmail:()=>Promise<void>; refreshUserState:()=>Promise<void>;
   logout:()=>Promise<void>; reloadPublicConfig:()=>Promise<void>;
 }
-const AuthContext=createContext<AuthContextValue|null>(null);
+const AuthContext=createContext<SupabaseAuthContextValue|null>(null);
 
 export function SupabaseProvider({children}:{children:ReactNode}){
   const [authReady,setAuthReady]=useState(false);
@@ -136,7 +136,7 @@ export function SupabaseProvider({children}:{children:ReactNode}){
   const closeAuthModal=useCallback(()=>setIsAuthModalOpen(false),[]);
   const isVerified=!!user?.emailVerified;
   const isBootstrappedOwner=!!isVerified && user?.email?.trim().toLowerCase()===OFFICIAL_BOOTSTRAPPED_OWNER_EMAIL;
-  const value=useMemo<AuthContextValue>(()=>({
+  const value=useMemo<SupabaseAuthContextValue>(()=>({
     authReady,user,profile,privateSettings,publicConfig,
     isAdminUser:isAdminUser||isBootstrappedOwner,isBootstrappedOwner,isVerified,
     isAuthModalOpen,authModalMode,openAuthModal,closeAuthModal,
@@ -147,8 +147,8 @@ export function SupabaseProvider({children}:{children:ReactNode}){
     signUpWithEmail,resendVerificationEmail,refreshUserState,logout,reloadPublicConfig]);
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
-export function useSupabaseAuth():AuthContextValue{
+export function useSupabaseAuth():SupabaseAuthContextValue{
   const ctx=useContext(AuthContext);
-  if(!ctx)throw new Error("useFirebase must be used inside SupabaseProvider");
+  if(!ctx)throw new Error("useSupabaseAuth must be used inside SupabaseProvider");
   return ctx;
 }
