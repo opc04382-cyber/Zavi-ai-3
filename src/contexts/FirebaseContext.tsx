@@ -12,8 +12,10 @@ import { OFFICIAL_BOOTSTRAPPED_OWNER_EMAIL } from "../config/brand";
 import type { AppPublicConfig, UserPrivateSettings, UserProfile } from "../types/ecosystem";
 
 type AuthModalMode = "signin" | "signup";
+type AppAuthUser = User & { uid: string; emailVerified: boolean; displayName: string | null; photoURL: string | null };
+const toAppUser = (u: User | null): AppAuthUser | null => u ? ({ ...u, uid: u.id, emailVerified: !!u.email_confirmed_at || u.app_metadata?.provider === "google", displayName: (u.user_metadata?.full_name || u.user_metadata?.name || null) as string | null, photoURL: (u.user_metadata?.avatar_url || null) as string | null }) : null;
 interface AuthContextValue {
-  authReady:boolean; user:User|null; profile:UserProfile|null;
+  authReady:boolean; user:AppAuthUser|null; profile:UserProfile|null;
   privateSettings:UserPrivateSettings|null; publicConfig:AppPublicConfig;
   isAdminUser:boolean; isBootstrappedOwner:boolean; isVerified:boolean;
   isAuthModalOpen:boolean; authModalMode:AuthModalMode;
@@ -27,7 +29,7 @@ const AuthContext=createContext<AuthContextValue|null>(null);
 
 export function FirebaseProvider({children}:{children:ReactNode}){
   const [authReady,setAuthReady]=useState(false);
-  const [user,setUser]=useState<User|null>(null);
+  const [user,setUser]=useState<AppAuthUser|null>(null);
   const [profile,setProfile]=useState<UserProfile|null>(null);
   const [privateSettings,setPrivateSettings]=useState<UserPrivateSettings|null>(null);
   const [publicConfig,setPublicConfig]=useState<AppPublicConfig>(DEFAULT_APP_PUBLIC_CONFIG);
@@ -79,12 +81,12 @@ export function FirebaseProvider({children}:{children:ReactNode}){
     client.auth.getSession().then(({data,error})=>{
       if(error) console.error("Supabase session:",error);
       if(!alive)return;
-      setUser(data.session?.user??null);
+      setUser(toAppUser(data.session?.user??null));
       void hydrateUserRecords(data.session?.user??null).finally(()=>{if(alive)setAuthReady(true);});
     }).catch(error=>{console.error(error);if(alive)setAuthReady(true);});
     const {data:{subscription}}=client.auth.onAuthStateChange((_event,session)=>{
       const next=session?.user??null;
-      setUser(next);
+      setUser(toAppUser(next));
       void Promise.resolve().then(()=>hydrateUserRecords(next)).finally(()=>{if(alive)setAuthReady(true);});
     });
     return ()=>{alive=false;subscription.unsubscribe();};
@@ -122,7 +124,7 @@ export function FirebaseProvider({children}:{children:ReactNode}){
   const refreshUserState=useCallback(async()=>{
     const {data,error}=await requireSupabase().auth.getUser();
     if(error)throw error;
-    setUser(data.user);
+    setUser(toAppUser(data.user));
     await hydrateUserRecords(data.user);
   },[hydrateUserRecords]);
   const logout=useCallback(async()=>{
@@ -132,7 +134,7 @@ export function FirebaseProvider({children}:{children:ReactNode}){
   },[]);
   const openAuthModal=useCallback((mode:AuthModalMode="signin")=>{setAuthModalMode(mode);setIsAuthModalOpen(true);},[]);
   const closeAuthModal=useCallback(()=>setIsAuthModalOpen(false),[]);
-  const isVerified=!!user?.email_confirmed_at || user?.app_metadata?.provider==="google";
+  const isVerified=!!user?.emailVerified;
   const isBootstrappedOwner=!!isVerified && user?.email?.trim().toLowerCase()===OFFICIAL_BOOTSTRAPPED_OWNER_EMAIL;
   const value=useMemo<AuthContextValue>(()=>({
     authReady,user,profile,privateSettings,publicConfig,
