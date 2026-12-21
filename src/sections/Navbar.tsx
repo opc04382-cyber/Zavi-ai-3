@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { drawing } from "../lib/drawings";
-import { useFirebase } from "../contexts/FirebaseContext";
+import { useSupabaseAuth } from "../contexts/SupabaseContext";
 import {
   OFFICIAL_LOGO_SRC,
   OFFICIAL_PRODUCT_NAME,
@@ -36,7 +36,7 @@ const topNavLinks: TopNavLinkProps[] = [
 
 export function Navbar() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const { user, isAdminUser, openAuthModal } = useFirebase();
+  const { user, isAdminUser, openAuthModal } = useSupabaseAuth();
 
   return (
     <div className="w-full flex md:p-6 pointer-events-none fixed left-0 top-0 z-100 justify-center p-4 min-[768px]:p-6">
