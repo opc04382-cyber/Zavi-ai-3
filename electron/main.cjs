@@ -2,8 +2,8 @@ const { app, BrowserWindow, Menu, ipcMain, shell } = require("electron");
 const fs = require("node:fs");
 const path = require("node:path");
 
-const APP_NAME = "Faizan Service";
-const APP_ID = "com.faizanservice.desktop";
+const APP_NAME = "Zavi AI";
+const APP_ID = "com.zavi.ai";
 
 app.setName(APP_NAME);
 if (process.platform === "win32") {
