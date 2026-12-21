@@ -12,6 +12,7 @@ export function AuthModal() {
     signInWithGoogle,
     signInWithEmail,
     signUpWithEmail,
+    resendVerificationEmail,
     publicConfig,
   } = useSupabaseAuth();
 
@@ -21,10 +22,12 @@ export function AuthModal() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [canResendVerification, setCanResendVerification] = useState(false);
 
   useEffect(() => {
     setMode(authModalMode);
     setError("");
+    setCanResendVerification(false);
   }, [authModalMode, isAuthModalOpen]);
 
   if (!isAuthModalOpen) {
@@ -52,6 +55,7 @@ export function AuthModal() {
   const handleEmailSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
     setError("");
+    setCanResendVerification(false);
     setBusy(true);
     try {
       if (mode === "signup") {
@@ -76,6 +80,7 @@ export function AuthModal() {
         setError("Incorrect email or password. If you are new, create a free account first.");
       } else if (normalized.includes("email not confirmed")) {
         setError("Please verify your email from your inbox, then sign in again.");
+        setCanResendVerification(true);
       } else if (normalized.includes("user already registered")) {
         setError("This email already has an account. Switch to Sign In.");
       } else {
@@ -189,6 +194,27 @@ export function AuthModal() {
             <p className="rounded-xl border border-red-400/25 bg-red-500/10 p-2.5 text-xs text-red-200">
               {error}
             </p>
+          ) : null}
+          {canResendVerification ? (
+            <button
+              type="button"
+              disabled={busy || !email.trim()}
+              onClick={async () => {
+                setBusy(true);
+                try {
+                  await resendVerificationEmail(email);
+                  setError("Verification email sent. Check your inbox and spam folder.");
+                  setCanResendVerification(false);
+                } catch (err) {
+                  setError(err instanceof Error ? err.message : String(err));
+                } finally {
+                  setBusy(false);
+                }
+              }}
+              className="w-full rounded-xl border border-[#00BFFF]/30 px-3 py-2 text-xs font-semibold text-[#00BFFF] disabled:opacity-50"
+            >
+              Resend verification email
+            </button>
           ) : null}
 
           <button
