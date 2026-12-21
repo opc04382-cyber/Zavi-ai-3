@@ -16,7 +16,7 @@ import {
   OFFICIAL_LOGO_SRC,
   OFFICIAL_PRODUCT_NAME,
 } from "../config/brand";
-import { useFirebase } from "../contexts/FirebaseContext";
+import { useSupabaseAuth } from "../contexts/SupabaseContext";
 
 type DownloadPageProps = {
   onBackHome: () => void;
@@ -51,7 +51,7 @@ const systemRequirements = [
 ];
 
 export function DownloadPage({ onBackHome }: DownloadPageProps) {
-  const { publicConfig } = useFirebase();
+  const { publicConfig } = useSupabaseAuth();
   const [isChecking, setIsChecking] = useState(true);
   const [release, setRelease] = useState<ReleaseVerificationResult | null>(null);
   const [hasAutoStarted, setHasAutoStarted] = useState(false);
