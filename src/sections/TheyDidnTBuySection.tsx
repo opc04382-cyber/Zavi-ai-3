@@ -15,7 +15,7 @@ import {
   type VerifiedUserFeatureHighlightProps,
 } from "../components/VerifiedUserFeatureHighlight";
 import { ProofSubmissionModal } from "../components/ProofSubmissionModal";
-import { useFirebase } from "../contexts/FirebaseContext";
+import { useSupabaseAuth } from "../contexts/SupabaseContext";
 import { listApprovedReviews, submitReview } from "../lib/dataService";
 import { notifyApp } from "../lib/notify";
 import type { AppReview } from "../types/ecosystem";
@@ -195,7 +195,7 @@ const voiceNoteQuoteCards: VerifiedUserFeatureHighlightProps[] = [
 ];
 
 export function TheyDidnTBuySection() {
-  const { user, isVerified, openAuthModal } = useFirebase();
+  const { user, isVerified, openAuthModal } = useSupabaseAuth();
   const [isProofModalOpen, setIsProofModalOpen] = useState(false);
   const [isReviewModalOpen, setIsReviewModalOpen] = useState(false);
   const [approvedReviews, setApprovedReviews] = useState<AppReview[]>([]);
