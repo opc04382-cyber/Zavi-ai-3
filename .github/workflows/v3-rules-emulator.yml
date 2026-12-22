@@ -13,9 +13,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "24"
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
-          java-version: "21"
+          java-version: "25"
       - run: npm install --no-audit --no-fund --no-save firebase-tools @firebase/rules-unit-testing
       - run: npx firebase emulators:exec --only firestore --project demo-zavi-v3 "node --test scripts/pairing-rules.test.mjs"
