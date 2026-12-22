@@ -23,13 +23,14 @@ export function AuthModal() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [confirmPassword,setConfirmPassword]=useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
     setMode(authModalMode);
     setError("");
-    if (!isAuthModalOpen) setPassword("");
+    if (!isAuthModalOpen) {setPassword("");setConfirmPassword("");}
   }, [authModalMode, isAuthModalOpen]);
 
   useEffect(() => {
@@ -63,6 +64,7 @@ export function AuthModal() {
     setBusy(true);
     try {
       if (mode === "signup") {
+        if(password!==confirmPassword){setError("Passwords do not match.");return;}
         if (!publicConfig.allowPublicRegistration) {
           setError("Public sign-up is currently paused by the administrator.");
           setBusy(false);
@@ -184,6 +186,7 @@ export function AuthModal() {
             />
           </label>
 
+          {mode === "signup" && <label className="block space-y-1 text-xs"><span className="text-[#C0C0C0]">Confirm password</span><input type="password" required minLength={6} value={confirmPassword} onChange={e=>setConfirmPassword(e.target.value)} autoComplete="new-password" className="w-full rounded-xl border border-white/15 bg-black/60 px-3 py-2 text-sm text-white"/></label>}
           {error ? (
             <p role="alert" className="zavi-auth-error">
               {error}
