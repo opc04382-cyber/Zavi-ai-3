@@ -707,9 +707,9 @@ export function FaizanWorkspace({
   // Unauthenticated Welcome Gate
   if (!user) {
     return (
-      <div className="min-h-screen bg-black text-white flex flex-col justify-between p-6">
-        <header className="mx-auto flex w-full max-w-5xl items-center justify-between">
-          <div className="flex items-center gap-3">
+      <div className="zavi-welcome">
+        <header className="zavi-welcome-header">
+          <div className="zavi-welcome-brand">
             <img
               src={OFFICIAL_LOGO_SRC}
               alt="ZAVI AI logo"
@@ -725,7 +725,7 @@ export function FaizanWorkspace({
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="zavi-welcome-links">
             <button
               type="button"
               onClick={onOpenWebsite}
@@ -743,7 +743,7 @@ export function FaizanWorkspace({
           </div>
         </header>
 
-        <main className="mx-auto max-w-xl w-full rounded-3xl border border-[#8DC63F]/30 bg-[#070b09] p-8 text-center space-y-6 shadow-[0_30px_90px_-30px_rgba(141,198,63,0.3)]">
+        <main className="zavi-welcome-card">
           <img
             src={OFFICIAL_LOGO_SRC}
             alt="ZAVI AI official logo"
@@ -754,13 +754,11 @@ export function FaizanWorkspace({
               Welcome to {OFFICIAL_PRODUCT_NAME}
             </h1>
             <p className="text-sm text-[#C0C0C0] leading-relaxed">
-              Sign in or create your free account to unlock your personal AI
-              character, male/female voice conversation, persistent memory, skills,
-              and cross-device sync between your browser and Windows PC.
+              Sign in or create an account to access your workspace. Cloud features require a configured account service.
             </p>
           </div>
 
-          <div className="flex flex-col sm:flex-row gap-3 justify-center">
+          <div className="zavi-welcome-actions">
             <button
               type="button"
               onClick={() => openAuthModal("signup")}

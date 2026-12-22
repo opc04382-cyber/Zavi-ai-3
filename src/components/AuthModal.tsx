@@ -1,4 +1,6 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { canUsePopupAuth, describeAuthError } from "../lib/authUiPolicy";
+import "./auth-modal.css";
 import { useFirebase } from "../contexts/FirebaseContext";
 import { OFFICIAL_LOGO_SRC, OFFICIAL_PRODUCT_NAME } from "../config/brand";
 import { notifyApp } from "../lib/notify";
@@ -15,6 +17,8 @@ export function AuthModal() {
     publicConfig,
   } = useFirebase();
 
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const popupSupported = canUsePopupAuth(window.location.protocol);
   const [mode, setMode] = useState<"signin" | "signup">(authModalMode);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -25,25 +29,29 @@ export function AuthModal() {
   useEffect(() => {
     setMode(authModalMode);
     setError("");
+    if (!isAuthModalOpen) setPassword("");
   }, [authModalMode, isAuthModalOpen]);
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!isAuthModalOpen || !dialog) return;
+    if (!dialog.open) dialog.showModal();
+    return () => { if (dialog.open) dialog.close(); };
+  }, [isAuthModalOpen]);
 
   if (!isAuthModalOpen) {
     return null;
   }
 
   const handleGoogle = async () => {
+    if (!popupSupported) return;
     setError("");
     setBusy(true);
     try {
       await signInWithGoogle();
       notifyApp(`Signed in to ${OFFICIAL_PRODUCT_NAME}.`, "success");
     } catch (err) {
-      const msg = err instanceof Error ? err.message : "Google Sign-In failed.";
-      setError(
-        msg.includes("popup")
-          ? "Popup was blocked or closed. Please allow popups or try Email login."
-          : msg,
-      );
+      setError(describeAuthError(err));
     } finally {
       setBusy(false);
     }
@@ -70,33 +78,22 @@ export function AuthModal() {
         notifyApp(`Welcome back to ${OFFICIAL_PRODUCT_NAME}.`, "success");
       }
     } catch (err) {
-      const raw = err instanceof Error ? err.message : String(err);
-      if (raw.includes("auth/operation-not-allowed")) {
-        setError(
-          "Email/Password provider is not yet enabled in Firebase Console -> Authentication -> Sign-in method. Please use Google Sign-In or enable Email/Password in Firebase Console.",
-        );
-      } else if (raw.includes("auth/invalid-credential") || raw.includes("auth/wrong-password")) {
-        setError("Incorrect email or password.");
-      } else if (raw.includes("auth/email-already-in-use")) {
-        setError("An account with this email already exists. Try Sign In instead.");
-      } else {
-        setError(raw);
-      }
+      setError(describeAuthError(err));
     } finally {
       setBusy(false);
     }
   };
 
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
+    <dialog
+      ref={dialogRef}
       aria-labelledby="faizan-auth-heading"
-      className="fixed inset-0 z-[220] flex items-center justify-center bg-black/85 p-4 backdrop-blur-md"
+      className="zavi-auth-dialog"
+      onCancel={(event) => { event.preventDefault(); closeAuthModal(); }}
     >
-      <div className="w-full max-w-md rounded-3xl border border-[#8DC63F]/30 bg-[#070b09] p-6 text-white shadow-2xl space-y-5">
-        <div className="flex items-start justify-between gap-4">
-          <div className="flex items-center gap-3">
+      <div className="zavi-auth-panel">
+        <div className="zavi-auth-header">
+          <div className="zavi-auth-identity">
             <img
               src={OFFICIAL_LOGO_SRC}
               alt="ZAVI AI logo"
@@ -130,13 +127,14 @@ export function AuthModal() {
 
         <button
           type="button"
-          disabled={busy}
+          disabled={busy || !popupSupported}
           onClick={() => void handleGoogle()}
           className="w-full flex items-center justify-center gap-2.5 rounded-full bg-white px-4 py-2.5 text-sm font-semibold text-black hover:bg-gray-100 transition-colors disabled:opacity-60"
         >
           <span className="font-bold text-[#00A651]">G</span>
           Continue with Google
         </button>
+        {!popupSupported && <p className="zavi-auth-note">Google Sign-In is not available in this local Windows build. Use email and password below.</p>}
 
         <div className="flex items-center gap-3 text-[11px] uppercase tracking-[0.15em] text-gray-500">
           <span className="h-px flex-1 bg-white/10" />
@@ -144,7 +142,7 @@ export function AuthModal() {
           <span className="h-px flex-1 bg-white/10" />
         </div>
 
-        <form onSubmit={(e) => void handleEmailSubmit(e)} className="space-y-3">
+        <form onSubmit={(e) => void handleEmailSubmit(e)} className="zavi-auth-form">
           {mode === "signup" ? (
             <label className="block space-y-1 text-xs">
               <span className="text-[#C0C0C0]">Your Name</span>
@@ -155,7 +153,7 @@ export function AuthModal() {
                 maxLength={80}
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                placeholder="Faizan"
+                placeholder="Your name"
                 className="w-full rounded-xl border border-white/15 bg-black/60 px-3 py-2 text-sm text-white focus:border-[#00BFFF] focus:outline-none"
               />
             </label>
@@ -187,7 +185,7 @@ export function AuthModal() {
           </label>
 
           {error ? (
-            <p className="rounded-xl border border-red-400/25 bg-red-500/10 p-2.5 text-xs text-red-200">
+            <p role="alert" className="zavi-auth-error">
               {error}
             </p>
           ) : null}
@@ -220,6 +218,6 @@ export function AuthModal() {
           </button>
         </div>
       </div>
-    </div>
+    </dialog>
   );
 }
