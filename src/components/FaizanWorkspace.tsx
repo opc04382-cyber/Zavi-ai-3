@@ -1,3 +1,4 @@
+import { FemaleHologramPicker } from "./FemaleHologramPicker";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Brain,
@@ -950,6 +951,8 @@ export function FaizanWorkspace({
             </div>
           </div>
 
+          {selectedVoiceGender === "female" && <FemaleHologramPicker key={user.uid} accountId={user.uid} />}
+
           <div className="flex justify-end gap-3 pt-2">
             <button
               type="submit"
@@ -1184,6 +1187,8 @@ export function FaizanWorkspace({
                   </button>
                 </div>
               </div>
+
+              {selectedVoiceGender === "female" && <FemaleHologramPicker key={user.uid} accountId={user.uid} />}
 
               {/* Conversation Thread */}
               <div className="flex-1 min-h-[300px] max-h-[460px] overflow-y-auto space-y-3 rounded-2xl border border-white/10 bg-black/50 p-4">
