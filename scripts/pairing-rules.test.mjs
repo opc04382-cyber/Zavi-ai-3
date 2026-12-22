@@ -1,0 +1,15 @@
+import { readFileSync } from 'node:fs';
+import { test, after } from 'node:test';
+import { initializeTestEnvironment, assertSucceeds, assertFails } from '@firebase/rules-unit-testing';
+import { doc, setDoc, getDoc, updateDoc, serverTimestamp, Timestamp } from 'firebase/firestore';
+const env=await initializeTestEnvironment({projectId:'demo-zavi-v3',firestore:{rules:readFileSync('firestore.rules','utf8')}});
+after(async()=>{await env.cleanup()});
+const owner=env.authenticatedContext('owner',{email:'opc04382@gmail.com',email_verified:true}).firestore();
+const other=env.authenticatedContext('other',{email:'other@example.com',email_verified:true}).firestore();
+const anonymous=env.unauthenticatedContext().firestore();
+const ref=(db,id)=>doc(db,'users','owner','devicePairing',id);
+const pending=()=>({status:'pending',desktopLabel:'Windows test',createdAt:serverTimestamp(),expiresAt:Timestamp.fromMillis(Date.now()+120000)});
+const accept=()=>({status:'paired',phoneLabel:'Android test',confirmedAt:serverTimestamp()});
+test('pairing owner creates and consumes, anonymous and other account denied, replay denied',async()=>{const id='a'.repeat(64);await assertSucceeds(setDoc(ref(owner,id),pending()));await assertFails(getDoc(ref(other,id)));await assertFails(getDoc(ref(anonymous,id)));await assertFails(updateDoc(ref(other,id),accept()));await assertFails(updateDoc(ref(owner,id),{...accept(),cameraPermission:true}));await assertSucceeds(updateDoc(ref(owner,id),accept()));await assertFails(updateDoc(ref(owner,id),accept()));});
+test('overlong or expired pairing rejected',async()=>{await assertFails(setDoc(ref(owner,'b'.repeat(64)),{...pending(),expiresAt:Timestamp.fromMillis(Date.now()+360000)}));await assertFails(setDoc(ref(owner,'c'.repeat(64)),{...pending(),expiresAt:Timestamp.fromMillis(Date.now()-1000)}));await env.withSecurityRulesDisabled(async ctx=>setDoc(ref(ctx.firestore(),'d'.repeat(64)),{...pending(),expiresAt:Timestamp.fromMillis(Date.now()-1000)}));await assertFails(updateDoc(ref(owner,'d'.repeat(64)),accept()));});
+test('vault owner only and no plaintext format',async()=>{const r=db=>doc(db,'providerVault','gemini');await assertFails(setDoc(r(owner),{ciphertext:'plaintext'}));await assertSucceeds(setDoc(r(owner),{ciphertext:'abc.def.ghi'}));await assertFails(getDoc(r(other)));await assertFails(getDoc(r(anonymous)));});
