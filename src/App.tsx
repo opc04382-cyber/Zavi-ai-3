@@ -1,4 +1,6 @@
 import { useEffect, useState } from "react";
+import { VoicePreview } from "./components/VoicePreview";
+import { DevicePairing } from "./components/DevicePairing";
 import { OriginalHome } from "./components/OriginalHome";
 import { SuperAdminPanel } from "./components/admin/SuperAdminPanel";
 import { DownloadPage } from "./components/DownloadPage";
@@ -7,13 +9,15 @@ import { AuthModal } from "./components/AuthModal";
 import { SplashScreen } from "./components/SplashScreen";
 import { FaizanWorkspace } from "./components/FaizanWorkspace";
 
-type AppRoute = "about" | "features" | "contact" | "home" | "download" | "super-admin" | "app";
+type AppRoute = "voice-preview" | "pair" | "about" | "features" | "contact" | "home" | "download" | "super-admin" | "app";
 
 function isElectronEnvironment(): boolean {
   return Boolean(window.faizanDesktop?.isDesktop || window.zaviDesktop?.isDesktop);
 }
 
 function resolveRouteFromHash(hash: string): AppRoute {
+  if (hash === "#voice-preview") return "voice-preview";
+  if (hash === "#pair" || hash.startsWith("#pair=")) return "pair";
   if (hash === "#about") return "about";
   if (hash === "#features") return "features";
   if (hash === "#contact") return "contact";
@@ -23,7 +27,7 @@ function resolveRouteFromHash(hash: string): AppRoute {
   if (hash === "#download") {
     return "download";
   }
-  if (hash === "#app") {
+  if (hash === "#app" || /^#app\/(memories|skills|character|settings)$/.test(hash)) {
     return "app";
   }
   if (!hash && isElectronEnvironment()) {
@@ -70,7 +74,7 @@ export default function App() {
         />
       ) : null}
 
-      {route === "super-admin" ? (
+      {route === "voice-preview" ? <VoicePreview /> : route === "pair" ? <DevicePairing /> : route === "super-admin" ? (
         <SuperAdminPanel
           onExit={() => {
             window.location.hash = isElectronEnvironment() ? "#app" : "#home";
