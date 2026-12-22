@@ -1,0 +1,10 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+const css=readFileSync("src/components/hologram-portrait.css","utf8");
+const src=readFileSync("src/components/HologramPortrait.tsx","utf8");
+const home=readFileSync("src/components/OriginalHome.tsx","utf8");
+const consoleCode=readFileSync("src/components/HologramConsole.tsx","utf8");
+test("static portrait tile, numbers masked, hair layers alone animated",()=>{assert.match(css,/mask-image:linear-gradient\(to bottom,#000 0%,#000 84%,transparent 90%\)/);assert.match(css,/\.zavi-portrait-base,\.zavi-portrait-hair\{[^}]*background-size:300% 200%/);assert.match(css,/\.zavi-portrait-hair\{[^}]*animation:zavi-hair-breeze/);assert.doesNotMatch(css,/\.zavi-portrait-base\{[^}]*animation:/);assert.match(src,/motion&&/);assert.match(css,/prefers-reduced-motion:reduce/);});
+test("style-specific long and short hair masks and no legacy body animation",()=>{for(const style of ["cyan-straight","violet-waves","teal-sweep","silver-curls","emerald-pony","indigo-layers","silver-waves","indigo-male-layers"])assert(css.includes(style));assert.match(css,/data-gender="male"/);assert(!consoleCode.includes("zavi-console-moving"));assert.match(consoleCode,/<HologramPortrait/);});
+test("about section on home and standalone, correct four practical links",()=>{assert.match(home,/<AboutSection\/>/);assert.match(home,/<AboutSection standalone\/>/);for(const route of ["memories","skills","character","settings"])assert(home.includes('route:"'+route+'"'));assert.match(home,/href=\{"#app\/"\+route\}/);});
