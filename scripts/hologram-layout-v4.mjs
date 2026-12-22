@@ -11,14 +11,14 @@ try{
  for(const width of [360,390,768,1440]){
   const page=await browser.newPage({viewport:{width,height:900}});
   await page.goto(base);
-  await page.getByRole("heading",{name:"About ZAVI AI"}).waitFor();
+  await page.getByRole("heading",{name:"About ZAVI AI"}).waitFor();await page.getByLabel("Loading ZAVI AI").waitFor({state:"hidden"});
   assert.equal(await page.locator(".zavi-about-options a").count(),4);
   const size=await page.evaluate(()=>({view:innerWidth,doc:document.documentElement.scrollWidth}));
   assert(size.doc<=size.view+1,"Horizontal overflow: "+JSON.stringify(size));
   const styles=await page.locator(".zavi-home-portrait").evaluate(el=>{const b=el.querySelector(".zavi-portrait-base"),h=el.querySelector(".zavi-portrait-hair"),tile=el.querySelector(".zavi-portrait-tile"),stage=el.querySelector(".zavi-portrait-stage");return {baseAnimation:getComputedStyle(b).animationName,baseTransform:getComputedStyle(b).transform,hairAnimation:getComputedStyle(h).animationName,mask:getComputedStyle(tile).maskImage,stageWidth:stage.getBoundingClientRect().width,stageHeight:stage.getBoundingClientRect().height};});
   assert.equal(styles.baseAnimation,"none");assert.equal(styles.baseTransform,"none");assert.equal(styles.hairAnimation,"zavi-hair-breeze");assert.notEqual(styles.mask,"none");assert(Math.abs(styles.stageWidth-styles.stageHeight)<1);
   if(width===390||width===1440)await page.screenshot({path:"test-screenshots/home-"+width+".png",fullPage:true});
-  if(width===1440){await page.getByRole("link",{name:"About",exact:true}).click();await page.getByRole("heading",{name:"About ZAVI AI"}).waitFor();await page.screenshot({path:"test-screenshots/about-desktop.png",fullPage:true});}
+  if(width===1440){await page.getByRole("link",{name:"About",exact:true}).click();await page.locator(".zavi-about-standalone").waitFor();await page.screenshot({path:"test-screenshots/about-desktop.png",fullPage:true});}
   console.log("PASS viewport",width,styles);
   await page.close();
  }
