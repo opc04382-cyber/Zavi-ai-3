@@ -1,4 +1,4 @@
-import { FemaleHologramPicker } from "./FemaleHologramPicker";
+import { HologramConsole } from "./HologramConsole";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Brain,
@@ -951,7 +951,7 @@ export function FaizanWorkspace({
             </div>
           </div>
 
-          {selectedVoiceGender === "female" && <FemaleHologramPicker key={user.uid} accountId={user.uid} />}
+          <HologramConsole key={user.uid + ":" + selectedVoiceGender} accountId={user.uid} gender={selectedVoiceGender} name={resolvedCharacterName} />
 
           <div className="flex justify-end gap-3 pt-2">
             <button
@@ -1030,48 +1030,39 @@ export function FaizanWorkspace({
       </header>
 
       {/* Main Desktop Shell */}
-      <div className="mx-auto flex w-full max-w-7xl flex-1 flex-col lg:flex-row gap-6 p-4 sm:p-6">
-        {/* Sidebar Navigation */}
-        <aside className="lg:w-64 shrink-0 space-y-2">
-          {[
+      <div className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-6 p-4 sm:p-6">
+        {/* Connected workspace navigation and hologram */}
+        <HologramConsole
+          key={user.uid + ":" + selectedVoiceGender}
+          accountId={user.uid}
+          gender={selectedVoiceGender}
+          name={resolvedCharacterName}
+          listening={isListening}
+          enabledSkills={skills.filter((skill) => skill.enabled).map((skill) => skill.name)}
+          navigation={[
             { id: "companion" as const, label: "AI Companion", icon: Sparkles },
             { id: "memories" as const, label: `Memories (${memories.length})`, icon: Brain },
             { id: "skills" as const, label: `Skills (${skills.filter((s) => s.enabled).length})`, icon: Zap },
             { id: "settings" as const, label: "Settings & AI", icon: Settings },
             { id: "support" as const, label: "Updates & Support", icon: HelpCircle },
-          ].map((tab) => {
+          ].map(tab => {
             const Icon = tab.icon;
-            const active = activeTab === tab.id;
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => setActiveTab(tab.id)}
-                className={`w-full flex items-center gap-3 rounded-2xl px-4 py-3 text-sm font-medium transition-all ${
-                  active
-                    ? "border border-[#8DC63F]/45 bg-[#8DC63F]/15 text-white shadow-[0_0_24px_-8px_rgba(141,198,63,0.45)]"
-                    : "border border-white/5 bg-white/[0.02] text-[#C0C0C0] hover:bg-white/[0.06] hover:text-white"
-                }`}
-              >
-                <Icon className={`size-4 ${active ? "text-[#8DC63F]" : "text-gray-400"}`} />
-                <span>{tab.label}</span>
-              </button>
-            );
+            return { id: tab.id, label: tab.label, icon: <Icon className="size-4" />,
+              active: activeTab === tab.id, onClick: () => setActiveTab(tab.id) };
           })}
-
-          <div className="mt-4 rounded-2xl border border-white/10 bg-white/[0.02] p-4 space-y-2 text-xs">
-            <div className="flex items-center gap-2 text-white font-semibold">
-              <UserIcon className="size-3.5 text-[#00BFFF]" />
-              <span className="truncate">{displayName || user.email}</span>
+          accountDetails={
+            <div className="mt-3 rounded-xl border border-white/10 bg-white/[0.02] p-3 space-y-1 text-xs">
+              <div className="flex items-center gap-2 text-white font-semibold">
+                <UserIcon className="size-3.5 text-[#00BFFF]" />
+                <span className="truncate">{displayName || user.email}</span>
+              </div>
+              <p className="text-[11px] text-[#C0C0C0] truncate">{user.email}</p>
+              <p className="text-[11px] text-[#00A651]">
+                {aiProvider === "faizan-cloud" ? "ZAVI AI Cloud Active" : "Custom Endpoint Active"}
+              </p>
             </div>
-            <p className="text-[11px] text-[#C0C0C0] truncate">{user.email}</p>
-            <p className="text-[11px] text-[#00A651]">
-              {aiProvider === "faizan-cloud"
-                ? "ZAVI AI Cloud Active"
-                : "Custom Endpoint Active"}
-            </p>
-          </div>
-        </aside>
+          }
+        />
 
         {/* Active Workspace Panel */}
         <section className="flex-1 min-w-0 rounded-3xl border border-white/10 bg-[#060908] p-4 sm:p-6 flex flex-col">
@@ -1188,7 +1179,6 @@ export function FaizanWorkspace({
                 </div>
               </div>
 
-              {selectedVoiceGender === "female" && <FemaleHologramPicker key={user.uid} accountId={user.uid} />}
 
               {/* Conversation Thread */}
               <div className="flex-1 min-h-[300px] max-h-[460px] overflow-y-auto space-y-3 rounded-2xl border border-white/10 bg-black/50 p-4">
@@ -1780,3 +1770,4 @@ export function FaizanWorkspace({
     </div>
   );
 }
+
