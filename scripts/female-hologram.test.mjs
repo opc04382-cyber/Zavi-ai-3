@@ -26,11 +26,13 @@ test("female preference keys remain compatible and gender/account keys are disti
   assert.notEqual(hologramPreferenceKey("a", "male"), hologramPreferenceKey("b", "male"));
   assert.equal(resolveHologramSelection("male", FEMALE_STYLES[0].id), MALE_STYLES[0].id);
 });
-test("both onboarding and the workspace use account/gender key and preserve the five navigation actions", () => {
+test("both onboarding and the workspace use account/gender key and preserve navigation actions", () => {
   assert.equal((workspace.match(/<HologramConsole\b/g)||[]).length, 2);
   assert.equal((workspace.match(/key=\{user.uid \+ ":" \+ selectedVoiceGender\}/g)||[]).length, 2);
-  assert.match(workspace, /onClick: \(\) => setActiveTab\(tab.id\)/);
-  for (const id of ["companion","memories","skills","settings","support"]) assert.match(workspace, new RegExp('id: "'+id+'" as const'));
+  assert.match(workspace, /onClick: \(\) => setActiveTab\(id\)/);
+  assert.match(workspace, /navigation=\{CONTROL_TABS.map/);
+  assert.match(workspace, /setActiveTab\("companion"\)/);
+  assert.match(workspace, /setActiveTab\("support"\)/);
   assert.match(source, /onClick=\{item.onClick\}/);
   assert.match(source, /localStorage\.setItem\(key, next\)/);
 });

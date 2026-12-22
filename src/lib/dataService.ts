@@ -10,6 +10,7 @@ import {
   query,
   serverTimestamp,
   setDoc,
+  startAfter,
   updateDoc,
   where,
 } from "firebase/firestore";
@@ -211,19 +212,24 @@ export async function saveUserPrivateSettings(
 // =========================================================================
 // Memories, Skills, Conversations Subcollections
 // =========================================================================
-export async function listUserMemories(uid: string): Promise<UserMemory[]> {
+export async function listMemoryHistoryPage(uid: string, afterId?: string): Promise<{ items: UserMemory[]; nextCursor: string | null }> {
   const path = `users/${uid}/memories`;
   try {
-    const q = query(
-      collection(db, "users", uid, "memories"),
-      orderBy("updatedAt", "desc"),
-      limit(50),
-    );
+    const ref = collection(db, "users", uid, "memories");
+    const cursor = afterId ? await getDoc(doc(ref, afterId)) : null;
+    if (cursor && !cursor.exists()) throw new Error("Memory cursor expired; refresh the list.");
+    const q = query(ref, orderBy("updatedAt", "desc"), orderBy(documentId(), "desc"),
+      ...(cursor ? [startAfter(cursor)] : []), limit(51));
     const snap = await getDocs(q);
-    return snap.docs.map((d) => ({ ...(d.data() as Omit<UserMemory, "id">), id: d.id }));
+    const items = snap.docs.slice(0, 50).map(d => ({ ...(d.data() as Omit<UserMemory, "id">), id: d.id }));
+    return { items, nextCursor: snap.docs.length > 50 ? items[items.length - 1].id : null };
   } catch (error) {
     handleFirestoreError(error, OperationType.LIST, path);
   }
+}
+
+export async function listUserMemories(uid: string): Promise<UserMemory[]> {
+  return (await listMemoryHistoryPage(uid)).items;
 }
 
 export async function createUserMemory(
@@ -382,24 +388,24 @@ export async function seedStarterSkills(uid: string): Promise<void> {
   }
 }
 
-export async function listConversationMessages(
-  uid: string,
-): Promise<ConversationMessage[]> {
+export async function listConversationHistoryPage(uid: string, afterId?: string): Promise<{ items: ConversationMessage[]; nextCursor: string | null }> {
   const path = `users/${uid}/conversations`;
   try {
-    const q = query(
-      collection(db, "users", uid, "conversations"),
-      orderBy("createdAt", "asc"),
-      limit(40),
-    );
+    const ref = collection(db, "users", uid, "conversations");
+    const cursor = afterId ? await getDoc(doc(ref, afterId)) : null;
+    if (cursor && !cursor.exists()) throw new Error("Conversation cursor expired; refresh the list.");
+    const q = query(ref, orderBy("createdAt", "desc"), orderBy(documentId(), "desc"),
+      ...(cursor ? [startAfter(cursor)] : []), limit(41));
     const snap = await getDocs(q);
-    return snap.docs.map((d) => ({
-      ...(d.data() as Omit<ConversationMessage, "id">),
-      id: d.id,
-    }));
+    const items = snap.docs.slice(0, 40).map(d => ({ ...(d.data() as Omit<ConversationMessage, "id">), id: d.id }));
+    return { items, nextCursor: snap.docs.length > 40 ? items[items.length - 1].id : null };
   } catch (error) {
     handleFirestoreError(error, OperationType.LIST, path);
   }
+}
+
+export async function listConversationMessages(uid: string): Promise<ConversationMessage[]> {
+  return (await listConversationHistoryPage(uid)).items.reverse();
 }
 
 export async function appendConversationMessage(
@@ -768,3 +774,4 @@ export async function revokeAdminRole(targetUid: string): Promise<void> {
     handleFirestoreError(error, OperationType.DELETE, path);
   }
 }
+

@@ -1,0 +1,16 @@
+.zavi-themed-workspace { --zavi-bg:#02090e; --zavi-panel:#07121b; --zavi-accent:#5de9f1; --zavi-line:#4bc7dc; --zavi-border:#244553; background:var(--zavi-bg)!important; }
+.zavi-themed-workspace[data-zavi-theme="emerald"] { --zavi-bg:#030c08;--zavi-panel:#0a1a12;--zavi-accent:#86eb9d;--zavi-line:#50d888;--zavi-border:#27513b; }
+.zavi-themed-workspace[data-zavi-theme="violet"] { --zavi-bg:#0b0714;--zavi-panel:#171025;--zavi-accent:#c1a4ff;--zavi-line:#aa7dfa;--zavi-border:#4b366e; }
+.zavi-themed-workspace[data-zavi-theme="graphite"] { --zavi-bg:#090b0e;--zavi-panel:#191d23;--zavi-accent:#e0e7ee;--zavi-line:#9caebf;--zavi-border:#424a54; }
+.zavi-themed-workspace .zavi-console { background:radial-gradient(ellipse at 80% 40%,var(--zavi-panel),var(--zavi-bg) 80%);border-color:var(--zavi-border); }
+.zavi-themed-workspace .zavi-console-nav nav button[aria-current="page"] { border-color:var(--zavi-accent);color:var(--zavi-accent);background:var(--zavi-panel); }
+.zavi-themed-workspace .zavi-console-nav nav button svg { color:var(--zavi-accent); }
+.zavi-themed-workspace .zavi-console-wires span { background:linear-gradient(90deg,var(--zavi-border),var(--zavi-line),var(--zavi-accent)); }
+.zavi-themed-workspace .zavi-console-wires span[data-active="true"] { background:linear-gradient(90deg,var(--zavi-line),var(--zavi-accent)); }
+.zavi-themed-workspace .zavi-workspace-header,.zavi-themed-workspace .zavi-workspace-panel { background:var(--zavi-panel);border-color:var(--zavi-border); }
+.zavi-theme-button { border:1px solid var(--zavi-border,#355464);background:var(--zavi-panel,#10232d);color:var(--zavi-accent,#a8f4fb);padding:.5rem .85rem;border-radius:.6rem;font-size:.82rem;cursor:pointer; }
+.zavi-theme-button:disabled { opacity:.5;cursor:wait; }
+.zavi-theme-button:focus-visible { outline:2px solid white;outline-offset:2px; }
+.zavi-theme-choice { display:flex;align-items:center;gap:.6rem; padding:.75rem;border:1px solid var(--zavi-border);border-radius:.7rem;background:var(--zavi-panel);color:white;cursor:pointer; }
+.zavi-theme-choice[aria-pressed="true"] { border:2px solid var(--zavi-accent); }
+.zavi-theme-choice i { height:1rem;width:1rem;border-radius:50%;display:block;background:var(--swatch); }

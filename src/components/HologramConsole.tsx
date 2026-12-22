@@ -12,10 +12,10 @@ function getPreference(key: string) {
 }
 
 export function HologramConsole({
-  accountId, gender, name, navigation = [], enabledSkills = [], accountDetails, listening = false,
+  accountId, gender, name, navigation = [], enabledSkills = [], accountDetails, listening = false, appearanceOpen = false,
 }: {
   accountId: string; gender: "female" | "male"; name: string;
-  navigation?: NavigationItem[]; enabledSkills?: string[]; accountDetails?: ReactNode; listening?: boolean;
+  navigation?: NavigationItem[]; enabledSkills?: string[]; accountDetails?: ReactNode; listening?: boolean; appearanceOpen?: boolean;
 }) {
   const styles = gender === "female" ? FEMALE_STYLES : MALE_STYLES;
   const sprite = gender === "female" ? femaleSprite : maleSprite;
@@ -96,10 +96,10 @@ export function HologramConsole({
         </div>
       </div>
       <div className="zavi-console-toolbar">
-        <button type="button" onClick={() => setShowStyles(v => !v)} aria-expanded={showStyles}>Choose hologram style {showStyles ? "−" : "+"}</button>
+        {!appearanceOpen && <button type="button" onClick={() => setShowStyles(v => !v)} aria-expanded={showStyles}>Choose hologram style {showStyles ? "−" : "+"}</button>}
         <label><input type="checkbox" checked={motion} onChange={e => savePreference(selected, e.target.checked)} /> Gentle motion</label>
       </div>
-      {showStyles && <div className="zavi-console-options" role="group" aria-label={`Choose ${gender} hologram style`}>
+      {(showStyles || appearanceOpen) && <div className="zavi-console-options" role="group" aria-label={`Choose ${gender} hologram style`}>
         {styles.map(style => (
           <button key={style.id} type="button" aria-pressed={selected === style.id} onClick={() => savePreference(style.id, motion)}>
             {portrait(style)}<span>{style.name}</span>

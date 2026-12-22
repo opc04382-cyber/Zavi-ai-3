@@ -1,4 +1,8 @@
 import { HologramConsole } from "./HologramConsole";
+import { ConversationArchive, OlderMemories } from "./ConversationArchive";
+import { SkillPermissions } from "./SkillPermissions";
+import { CONTROL_TABS, THEMES, type WorkspaceTheme, resolveTheme, readPreference, savePreference, microphonePermitted } from "./workspace-preferences";
+import "./workspace-theme.css";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Brain,
@@ -60,6 +64,7 @@ type WorkspaceTab =
   | "companion"
   | "memories"
   | "skills"
+  | "character"
   | "settings"
   | "support";
 
@@ -93,7 +98,12 @@ function resolveApiEndpoint(path: string): string {
   return base ? `${base}${path}` : path;
 }
 
-export function FaizanWorkspace({
+export function FaizanWorkspace(props: FaizanWorkspaceProps) {
+  const { user } = useFirebase();
+  return <FaizanWorkspaceInner key={user?.uid ?? "anonymous"} {...props} />;
+}
+
+function FaizanWorkspaceInner({
   onOpenWebsite,
   onOpenAdmin,
 }: FaizanWorkspaceProps) {
@@ -111,6 +121,9 @@ export function FaizanWorkspace({
   } = useFirebase();
 
   const [activeTab, setActiveTab] = useState<WorkspaceTab>("companion");
+  const [devicePreferences, setDevicePreferences] = useState<{ uid: string; theme: WorkspaceTheme; microphone: boolean }>({ uid: "", theme: "ocean", microphone: false });
+  const theme = user?.uid === devicePreferences.uid ? devicePreferences.theme : "ocean";
+  const microphoneAllowed = Boolean(user && user.uid === devicePreferences.uid && devicePreferences.microphone);
   const [memories, setMemories] = useState<UserMemory[]>([]);
   const [skills, setSkills] = useState<UserSkill[]>([]);
   const [messages, setMessages] = useState<ConversationMessage[]>([]);
@@ -191,7 +204,47 @@ export function FaizanWorkspace({
   const [ticketMessage, setTicketMessage] = useState("");
 
   const recognitionRef = useRef<BrowserSpeechRecognition | null>(null);
+  const workspaceLive = useRef(true);
   const chatEndRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    workspaceLive.current = true;
+    const uid = user?.uid || "";
+    setIsListening(false);
+    setDevicePreferences({ uid, theme: resolveTheme(readPreference(uid, "theme")), microphone: microphonePermitted(readPreference(uid, "microphone")) });
+    return () => {
+      workspaceLive.current = false;
+      const recognition = recognitionRef.current;
+      recognitionRef.current = null;
+      if (recognition) {
+        recognition.onresult = null; recognition.onerror = null; recognition.onend = null;
+        try { recognition.stop(); } catch { /* already ended */ }
+      }
+      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+    };
+  }, [user?.uid]);
+
+  function changeTheme(next: WorkspaceTheme) {
+    if (!user) return;
+    setDevicePreferences({ uid: user.uid, theme: next, microphone: microphoneAllowed });
+    if (!savePreference(user.uid, "theme", next)) notifyApp("Theme applied for this session only.", "info");
+  }
+
+  function changeMicrophonePermission(allowed: boolean) {
+    if (!user) return;
+    if (!allowed) {
+      const recognition = recognitionRef.current;
+      recognitionRef.current = null;
+      if (recognition) {
+        recognition.onresult = null; recognition.onerror = null; recognition.onend = null;
+        try { recognition.stop(); } catch { /* already ended */ }
+      }
+      setIsListening(false);
+    }
+    setDevicePreferences({ uid: user.uid, theme, microphone: allowed });
+    if (!savePreference(user.uid, "microphone", allowed ? "allow" : "deny")) notifyApp("Permission applies to this session only.", "info");
+  }
+
 
   const isDesktop = Boolean(window.faizanDesktop?.isDesktop || window.zaviDesktop?.isDesktop);
   const desktopVersion =
@@ -254,27 +307,26 @@ export function FaizanWorkspace({
     return () => window.clearInterval(timer);
   }, [focusSecondsRemaining]);
 
-  const loadAccountCollections = useCallback(async () => {
-    if (!user || !isVerified) return;
-    try {
-      const [mems, sks, convs, tkts] = await Promise.all([
-        listUserMemories(user.uid),
-        listUserSkills(user.uid),
-        listConversationMessages(user.uid),
-        listMySupportTickets(user.uid),
-      ]);
+  useEffect(() => {
+    const uid = user?.uid;
+    if (!uid || !isVerified) return;
+    let live = true;
+    void Promise.all([
+      listUserMemories(uid),
+      listUserSkills(uid),
+      listConversationMessages(uid),
+      listMySupportTickets(uid),
+    ]).then(([mems, sks, convs, tkts]) => {
+      if (!live) return;
       setMemories(mems);
       setSkills(sks);
       setMessages(convs);
       setTickets(tkts);
-    } catch {
-      // handled cleanly by state
-    }
-  }, [user, isVerified]);
-
-  useEffect(() => {
-    void loadAccountCollections();
-  }, [loadAccountCollections]);
+    }).catch(() => {
+      if (live) notifyApp("Could not load saved workspace data.", "error");
+    });
+    return () => { live = false; };
+  }, [user?.uid, isVerified]);
 
   useEffect(() => {
     chatEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -299,7 +351,7 @@ export function FaizanWorkspace({
 
   const speakText = useCallback(
     (text: string) => {
-      if (!voiceOutputEnabled || !("speechSynthesis" in window)) return;
+      if (!workspaceLive.current || !voiceOutputEnabled || !("speechSynthesis" in window)) return;
       window.speechSynthesis.cancel();
       const utterance = new SpeechSynthesisUtterance(text);
       utterance.lang = speechLanguage || "en-US";
@@ -502,6 +554,12 @@ export function FaizanWorkspace({
   );
 
   const startVoiceCapture = useCallback(() => {
+    if (!user || !isVerified) return;
+    if (!microphoneAllowed) {
+      setActiveTab("skills");
+      notifyApp("Enable microphone access under Skill → Local permissions before using voice input.", "info");
+      return;
+    }
     const SpeechRecCtor =
       (window as unknown as { SpeechRecognition?: new () => BrowserSpeechRecognition }).SpeechRecognition ||
       (window as unknown as { webkitSpeechRecognition?: new () => BrowserSpeechRecognition }).webkitSpeechRecognition;
@@ -525,6 +583,7 @@ export function FaizanWorkspace({
     rec.interimResults = false;
     rec.maxAlternatives = 1;
     rec.onresult = (event) => {
+      if (recognitionRef.current !== rec) return;
       const transcript = event.results?.[0]?.[0]?.transcript?.trim();
       if (transcript) {
         setChatInput(transcript);
@@ -532,17 +591,24 @@ export function FaizanWorkspace({
       }
     };
     rec.onerror = (event) => {
+      if (recognitionRef.current !== rec) return;
       notifyApp(`Microphone status: ${event.error}`, "error");
       setIsListening(false);
     };
     rec.onend = () => {
+      if (recognitionRef.current !== rec) return;
+      recognitionRef.current = null;
       setIsListening(false);
     };
 
     recognitionRef.current = rec;
     setIsListening(true);
-    rec.start();
-  }, [handleSendMessage, isListening, speechLanguage]);
+    try { rec.start(); } catch {
+      recognitionRef.current = null;
+      setIsListening(false);
+      notifyApp("Could not start microphone. Check device permissions.", "error");
+    }
+  }, [handleSendMessage, isListening, speechLanguage, user, isVerified, microphoneAllowed]);
 
   // Global Push-to-Talk hotkey inside workspace
   useEffect(() => {
@@ -967,9 +1033,9 @@ export function FaizanWorkspace({
   }
 
   return (
-    <div className="min-h-screen bg-black text-white flex flex-col">
+    <div className="zavi-themed-workspace min-h-screen bg-black text-white flex flex-col" data-zavi-theme={theme}>
       {/* Top Desktop Application Bar */}
-      <header className="border-b border-white/10 bg-[#050806]/95 px-4 sm:px-6 py-3 backdrop-blur-xl">
+      <header className="zavi-workspace-header border-b border-white/10 bg-[#050806]/95 px-4 sm:px-6 py-3 backdrop-blur-xl">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <img
@@ -1038,17 +1104,19 @@ export function FaizanWorkspace({
           gender={selectedVoiceGender}
           name={resolvedCharacterName}
           listening={isListening}
+          appearanceOpen={activeTab === "character"}
           enabledSkills={skills.filter((skill) => skill.enabled).map((skill) => skill.name)}
-          navigation={[
-            { id: "companion" as const, label: "AI Companion", icon: Sparkles },
-            { id: "memories" as const, label: `Memories (${memories.length})`, icon: Brain },
-            { id: "skills" as const, label: `Skills (${skills.filter((s) => s.enabled).length})`, icon: Zap },
-            { id: "settings" as const, label: "Settings & AI", icon: Settings },
-            { id: "support" as const, label: "Updates & Support", icon: HelpCircle },
-          ].map(tab => {
-            const Icon = tab.icon;
-            return { id: tab.id, label: tab.label, icon: <Icon className="size-4" />,
-              active: activeTab === tab.id, onClick: () => setActiveTab(tab.id) };
+          navigation={CONTROL_TABS.map(id => {
+            const entries = {
+              memories: { label: `Memory (${memories.length})`, icon: Brain },
+              skills: { label: `Skill (${skills.filter(s => s.enabled).length})`, icon: Zap },
+              character: { label: "Character", icon: UserIcon },
+              settings: { label: "Setting", icon: Settings },
+            };
+            const entry = entries[id];
+            const Icon = entry.icon;
+            return { id, label: entry.label, icon: <Icon className="size-4" />,
+              active: activeTab === id, onClick: () => setActiveTab(id) };
           })}
           accountDetails={
             <div className="mt-3 rounded-xl border border-white/10 bg-white/[0.02] p-3 space-y-1 text-xs">
@@ -1064,8 +1132,12 @@ export function FaizanWorkspace({
           }
         />
 
+        <div className="flex flex-wrap gap-2" aria-label="Other workspace actions">
+          <button type="button" className="zavi-theme-button" onClick={() => setActiveTab("companion")}><Sparkles className="inline size-4 mr-1" /> AI Companion</button>
+          <button type="button" className="zavi-theme-button" onClick={() => setActiveTab("support")}><HelpCircle className="inline size-4 mr-1" /> Updates &amp; Support</button>
+        </div>
         {/* Active Workspace Panel */}
-        <section className="flex-1 min-w-0 rounded-3xl border border-white/10 bg-[#060908] p-4 sm:p-6 flex flex-col">
+        <section className="zavi-workspace-panel flex-1 min-w-0 rounded-3xl border border-white/10 bg-[#060908] p-4 sm:p-6 flex flex-col">
           {activeTab === "companion" ? (
             <div className="flex flex-1 flex-col gap-4 h-full">
               {/* Interactive AI Character Header */}
@@ -1357,6 +1429,9 @@ export function FaizanWorkspace({
                   ))
                 )}
               </div>
+              <OlderMemories key={user.uid + ":" + (memories[0]?.id || "") + ":" + (memories[memories.length - 1]?.id || "")} accountId={user.uid} recent={memories}
+                onDelete={async id => { await deleteUserMemory(user.uid, id); setMemories(await listUserMemories(user.uid)); }} />
+              <ConversationArchive key={user.uid} accountId={user.uid} />
             </div>
           ) : null}
 
@@ -1370,6 +1445,7 @@ export function FaizanWorkspace({
                 </p>
               </div>
 
+              <SkillPermissions key={user.uid} microphoneAllowed={microphoneAllowed} onMicrophoneChange={changeMicrophonePermission} />
               <div className="grid gap-4 sm:grid-cols-2">
                 {skills.map((skill) => (
                   <div
@@ -1406,10 +1482,12 @@ export function FaizanWorkspace({
                         <button
                           type="button"
                           onClick={() => {
+                            if (!skill.enabled) return;
                             setActiveTab("companion");
                             void handleSendMessage(skill.triggerPhrase);
                           }}
-                          className="rounded-full border border-[#8DC63F]/40 bg-[#8DC63F]/10 px-3 py-1 text-[11px] font-semibold text-[#8DC63F] hover:bg-[#8DC63F]/20"
+                          disabled={!skill.enabled}
+                          className="rounded-full border border-[#8DC63F]/40 bg-[#8DC63F]/10 px-3 py-1 text-[11px] font-semibold text-[#8DC63F] hover:bg-[#8DC63F]/20 disabled:opacity-40"
                         >
                           Run Now
                         </button>
@@ -1478,7 +1556,7 @@ export function FaizanWorkspace({
             </div>
           ) : null}
 
-          {activeTab === "settings" ? (
+          {activeTab === "character" ? (
             <div className="space-y-6">
               <form
                 onSubmit={(e) => void handleSaveProfileAndOnboarding(e, true)}
@@ -1486,9 +1564,22 @@ export function FaizanWorkspace({
               >
                 <div className="flex items-center gap-2 text-base font-semibold">
                   <UserIcon className="size-4 text-[#8DC63F]" />
-                  <span>Character, Profile &amp; Push-to-Talk</span>
+                  <span>Character &amp; Profile</span>
                 </div>
                 <div className="grid gap-4 sm:grid-cols-2">
+                  <label className="space-y-1 text-xs">
+                    <span className="text-[#C0C0C0]">AI Character</span>
+                    <select value={selectedCharacter} onChange={e => setSelectedCharacter(e.target.value as CharacterId)} className="w-full rounded-xl border border-white/15 bg-black/60 px-3 py-2 text-sm text-white">
+                      {CHARACTER_PRESETS.map(preset => <option key={preset.id} value={preset.id}>{preset.name}</option>)}
+                    </select>
+                  </label>
+                  <label className="space-y-1 text-xs">
+                    <span className="text-[#C0C0C0]">Character gender &amp; voice</span>
+                    <select value={selectedVoiceGender} onChange={e => setSelectedVoiceGender(e.target.value as VoiceGender)} className="w-full rounded-xl border border-white/15 bg-black/60 px-3 py-2 text-sm text-white">
+                      <option value="female">Female</option><option value="male">Male</option>
+                    </select>
+                  </label>
+                  <p className="sm:col-span-2 text-xs text-gray-300">Choose a hologram in the panel above; save the profile to sync the character and voice gender.</p>
                   <label className="space-y-1 text-xs">
                     <span className="text-[#C0C0C0]">Display Name</span>
                     <input
@@ -1543,6 +1634,20 @@ export function FaizanWorkspace({
                 </button>
               </form>
 
+            </div>
+          ) : null}
+
+          {activeTab === "settings" ? (
+            <div className="space-y-6">
+              <section className="space-y-3 rounded-2xl border border-white/10 bg-black/40 p-5">
+                <h2 className="font-semibold">App theme &amp; color</h2>
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                  {THEMES.map(option => <button key={option} type="button" aria-pressed={theme === option} className="zavi-theme-choice" onClick={() => changeTheme(option)}>
+                    <i style={{ background: { ocean: "#5de9f1", emerald: "#86eb9d", violet: "#c1a4ff", graphite: "#e0e7ee" }[option] }} />{option[0].toUpperCase() + option.slice(1)}
+                  </button>)}
+                </div>
+                <p className="text-xs text-gray-300">Theme saved on this device.</p>
+              </section>
               <form
                 onSubmit={(e) => void handleSavePrivateSettings(e)}
                 className="space-y-4 rounded-2xl border border-white/10 bg-black/40 p-5"
