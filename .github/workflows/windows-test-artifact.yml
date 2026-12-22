@@ -1,0 +1,63 @@
+name: ZAVI AI unsigned Windows test build
+
+on:
+  push:
+    branches: ["development/zavi-python-engine-v1"]
+    paths: [".github/workflows/windows-test-artifact.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: zavi-windows-test-artifact
+  cancel-in-progress: true
+
+jobs:
+  windows-test:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout requested development revision
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Setup Node 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Install dependencies
+        run: npm.cmd install --no-audit --no-fund
+      - name: Check production dependency audit
+        run: npm.cmd audit --omit=dev --audit-level=high
+      - name: TypeScript typecheck
+        run: npm.cmd run typecheck
+      - name: Test local control plane
+        working-directory: control_plane
+        run: |
+          npm.cmd ci --ignore-scripts --no-audit --no-fund
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          npm.cmd test
+      - name: Test desktop engine
+        run: python -m unittest discover -s desktop_engine -v
+      - name: Build unsigned Windows x64 installer (no publish)
+        run: npm.cmd run dist:win
+      - name: Validate installer file and compute SHA-256
+        shell: pwsh
+        run: |
+          $file = Get-Item 'release/ZAVI-AI-Setup.exe' -ErrorAction Stop
+          if ($file.Length -le 0 -or $file.Length -gt 200MB) { throw 'Unexpected installer size' }
+          $hash = (Get-FileHash -Path $file.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$hash  ZAVI-AI-Setup.exe" | Set-Content -Encoding ascii 'release/SHA256SUMS.txt'
+          Get-AuthenticodeSignature $file.FullName | Select-Object Status
+          Write-Host "Development test build only; not signed, not published."
+      - name: Upload test installer ZIP artifact (expires in 1 day)
+        uses: actions/upload-artifact@v4
+        with:
+          name: ZAVI-AI-Windows-Test
+          path: |
+            release/ZAVI-AI-Setup.exe
+            release/SHA256SUMS.txt
+          if-no-files-found: error
+          retention-days: 1
+          compression-level: 0
