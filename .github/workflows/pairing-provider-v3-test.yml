@@ -1,0 +1,41 @@
+name: ZAVI V3 validation
+on:
+  push:
+    branches: ["development/pairing-provider-v3"]
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - run: npm install --no-audit --no-fund
+      - run: node --test scripts/provider-vault.test.mjs scripts/gemini-preview.test.mjs scripts/pairing-v3.test.mjs scripts/voice-preview.test.mjs
+      - run: npm run typecheck
+      - run: npm run dist:win
+      - name: Hash and smoke test installed app
+        shell: pwsh
+        run: |
+          $installer = (Resolve-Path "release/ZAVI-AI-Setup.exe").Path
+          $hash = (Get-FileHash -Path $installer -Algorithm SHA256).Hash.ToLower()
+          "$hash  ZAVI-AI-Setup.exe" | Out-File release/SHA256SUMS.txt -Encoding utf8
+          $target = Join-Path $env:RUNNER_TEMP 'ZaviV3Smoke'
+          Start-Process -FilePath $installer -ArgumentList "/S", "/D=$target" -Wait
+          $app = Get-ChildItem $target -Filter '*.exe' | Where-Object { $_.Name -notlike 'Uninstall*' } | Select-Object -First 1
+          if (-not $app) { throw 'Installed application missing' }
+          $proc = Start-Process -FilePath $app.FullName -PassThru
+          Start-Sleep -Seconds 12
+          $proc.Refresh()
+          if ($proc.HasExited) { throw 'Installed app exited prematurely' }
+          Stop-Process -Id $proc.Id -Force
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ZAVI-AI-V3-Windows-test
+          path: |
+            release/ZAVI-AI-Setup.exe
+            release/SHA256SUMS.txt
+          retention-days: 1
