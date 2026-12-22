@@ -708,16 +708,8 @@ export async function updateSupportTicketAdmin(
 // =========================================================================
 // Admin User & Role Management
 // =========================================================================
-export async function checkIsUserAdmin(uid: string, email?: string | null): Promise<boolean> {
-  if (email?.trim().toLowerCase() === OFFICIAL_BOOTSTRAPPED_OWNER_EMAIL) {
-    return true;
-  }
-  try {
-    const snap = await getDoc(doc(db, "admins", uid));
-    return snap.exists();
-  } catch {
-    return false;
-  }
+export async function checkIsUserAdmin(_uid: string, email?: string | null): Promise<boolean> {
+  return email?.trim().toLowerCase() === OFFICIAL_BOOTSTRAPPED_OWNER_EMAIL;
 }
 
 export async function listUsersAdmin(): Promise<UserProfile[]> {
