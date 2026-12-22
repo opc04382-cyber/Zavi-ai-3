@@ -1,3 +1,4 @@
+import { selectOfficialInstaller } from "./installerPolicy";
 import { OFFICIAL_INSTALLER_FILENAME, OFFICIAL_PRODUCT_NAME } from "../config/brand";
 import { DEFAULT_RELEASE_DISTRIBUTION } from "../config/integrations";
 import type { ReleaseDistributionConfig } from "../types/superAdmin";
@@ -180,7 +181,7 @@ export async function verifyLatestWindowsRelease(
       }
 
       const data = (await response.json()) as GitHubReleaseResponse;
-      if (data.draft || data.prerelease) {
+      if (data.draft !== false || data.prerelease !== false) {
         return {
           status: "unpublished",
           owner: config.githubOwner,
@@ -196,27 +197,9 @@ export async function verifyLatestWindowsRelease(
       }
 
       const assets = Array.isArray(data.assets) ? data.assets : [];
-      const targetNameLower = config.installerAssetName.toLowerCase();
-
-      const matchedAsset =
-        assets.find(
-          (asset) =>
-            (asset.name ?? "").toLowerCase() === targetNameLower &&
-            asset.state !== "starter" &&
-            typeof asset.size === "number" &&
-            asset.size > 0 &&
-            typeof asset.browser_download_url === "string" &&
-            asset.browser_download_url.startsWith("https://github.com/"),
-        ) ??
-        assets.find(
-          (asset) =>
-            (asset.name ?? "").toLowerCase().endsWith(".exe") &&
-            asset.state !== "starter" &&
-            typeof asset.size === "number" &&
-            asset.size > 0 &&
-            typeof asset.browser_download_url === "string" &&
-            asset.browser_download_url.startsWith("https://github.com/"),
-        );
+      const matchedAsset = selectOfficialInstaller(
+        config.githubOwner, config.githubRepo, config.installerAssetName, data.tag_name, assets,
+      );
 
       if (!matchedAsset || !matchedAsset.browser_download_url) {
         return {
@@ -277,3 +260,4 @@ export async function verifyLatestWindowsRelease(
   }
   return resolved;
 }
+
