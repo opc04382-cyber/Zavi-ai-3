@@ -47,10 +47,7 @@ service cloud.firestore {
     }
 
     function isAdmin() {
-      return isBootstrappedOwner() || (
-        isVerifiedUser() &&
-        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
-      );
+      return isBootstrappedOwner();
     }
 
     function isTimestampCreate(data) {
@@ -485,20 +482,7 @@ service cloud.firestore {
       allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
       allow list: if isAdmin();
 
-      allow create: if isValidId(userId)
-        && isBootstrappedOwner()
-        && isValidAdminRecord(incoming(), userId)
-        && incoming().grantedBy == request.auth.uid
-        && incoming().createdAt == request.time;
-
-      allow update: if isValidId(userId)
-        && isBootstrappedOwner()
-        && isValidAdminRecord(incoming(), userId)
-        && incoming().uid == existing().uid
-        && incoming().grantedBy == request.auth.uid
-        && incoming().createdAt == existing().createdAt
-        && incoming().diff(existing()).affectedKeys().hasOnly(['role', 'email', 'grantedBy']);
-
+      allow create, update: if false;
       allow delete: if isValidId(userId) && isBootstrappedOwner();
     }
 
@@ -507,7 +491,171 @@ service cloud.firestore {
     // =========================================================================
     // The global template stores only one allowlisted dashboard ID, never user avatars.
     match /websiteContent/{contentId} {
-      allow get: if contentId == 'contact';
+      allow get: if contentId in ['contact','founder'];
+      allow create, update: if contentId == 'founder' && isAdmin()
+        && incoming().keys().hasOnly(['photoData']) && incoming().keys().hasAll(['photoData'])
+        && incoming().photoData is string && incoming().photoData.size() <= 300000
+        && incoming().photoData.matches('^data:image/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+
+      allow create, update: if contentId == 'contact' && isAdmin()
+        && incoming().keys().hasOnly(['whatsapp','instagram','social','socialLabel'])
+        && incoming().keys().hasAll(['whatsapp','instagram','social','socialLabel'])
+        && incoming().whatsapp is string && incoming().whatsapp.matches('^([0-9]{7,15})?$')
+        && incoming().instagram is string && incoming().instagram.size() <= 500 && incoming().instagram.matches('^(https://.+)?$')
+        && incoming().social is string && incoming().social.size() <= 500 && incoming().social.matches('^(https://.+)?$')
+        && incoming().socialLabel is string && incoming().socialLabel.size() <= 80;
+    }
+    match /providerVault/{provider} {
+      allow get: if isBootstrappedOwner() && provider in ['gemini','elevenlabs'];
+      allow create, update: if isBootstrappedOwner() && provider in ['gemini','elevenlabs']
+        && incoming().keys().hasOnly(['ciphertext'])
+        && incoming().keys().hasAll(['ciphertext'])
+        && incoming().ciphertext is string && incoming().ciphertext.size() <= 4096
+        && incoming().ciphertext.matches('^[A-Za-z0-9_-]+[.][A-Za-z0-9_-]+[.][A-Za-z0-9_-]+$');
+    }
+    match /dashboardConfig/{configId} {
+      allow get: if configId == 'active';
+      allow list, delete: if false;
+      allow create, update: if configId == 'active' && isAdmin()
+        && incoming().keys().hasAll(['skinId', 'updatedBy', 'updatedAt'])
+        && incoming().keys().hasOnly(['skinId', 'updatedBy', 'updatedAt'])
+        && incoming().skinId in ['cyan-future', 'emerald', 'neon-galaxy', 'silver-blue',
+          'minimal-glass', 'royal-gold', 'crystal', 'red-cyber', 'neon-flow', 'cosmic-orb']
+        && incoming().updatedBy == request.auth.uid
+        && incoming().updatedAt == request.time;
+    }
+
+    match /appConfig/{configId} {
+      allow get: if configId == 'public';
+      allow list: if false;
+
+      allow create: if configId == 'public'
+        && isAdmin()
+        && isValidAppPublicConfig(incoming());
+
+      allow update: if configId == 'public'
+        && isAdmin()
+        && isValidAppPublicConfig(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'brandName',
+          'supportEmail',
+          'whatsappNumber',
+          'allowPublicRegistration',
+          'freeReleaseActive',
+          'lifetimePriceLabel',
+          'githubOwner',
+          'githubRepo',
+          'installerAssetName',
+          'appVersion',
+          'announcementBanner',
+          'updateNotes',
+          'cloudAiEnabled',
+          'updatedAt'
+        ]);
+
+      allow delete: if false;
+    }
+
+    match /faqItems/{faqId} {
+      allow get: if isValidId(faqId);
+      allow list: if true;
+
+      allow create: if isValidId(faqId)
+        && isAdmin()
+        && isValidAppFaqItem(incoming())
+        && isTimestampCreate(incoming());
+
+      allow update: if isValidId(faqId)
+        && isAdmin()
+        && isValidAppFaqItem(incoming())
+        && isTimestampUpdate(incoming(), existing())
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'question',
+          'answer',
+          'category',
+          'order',
+          'updatedAt'
+        ]);
+
+      allow delete: if isValidId(faqId) && isAdmin();
+    }
+
+    // =========================================================================
+    // Moderated Reviews
+    // =========================================================================
+    match /reviews/{reviewId} {
+      allow get: if isValidId(reviewId)
+        && (existing().status == 'approved' || isAdmin() || (isSignedIn() && existing().authorUid == request.auth.uid));
+      allow list: if existing().status == 'approved' || isAdmin() || (isSignedIn() && existing().authorUid == request.auth.uid);
+
+      allow create: if isValidId(reviewId)
+        && isVerifiedUser()
+        && isValidAppReview(incoming())
+        && incoming().authorUid == request.auth.uid
+        && incoming().status == 'pending'
+        && isTimestampCreate(incoming());
+
+      allow update: if isValidId(reviewId)
+        && isAdmin()
+        && isValidAppReview(incoming())
+        && isTimestampUpdate(incoming(), existing())
+        && incoming().authorUid == existing().authorUid
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']);
+
+      allow delete: if isValidId(reviewId)
+        && (isAdmin() || (isVerifiedUser() && existing().authorUid == request.auth.uid));
+    }
+
+    // =========================================================================
+    // PII-Protected Purchase Proofs & Support Tickets
+    // =========================================================================
+    match /purchaseProofs/{proofId} {
+      allow get: if isValidId(proofId) && (isAdmin() || (isSignedIn() && existing().submitterUid == request.auth.uid));
+      allow list: if isAdmin() || (isSignedIn() && existing().submitterUid == request.auth.uid);
+
+      allow create: if isValidId(proofId)
+        && isVerifiedUser()
+        && isValidPurchaseProof(incoming())
+        && incoming().submitterUid == request.auth.uid
+        && incoming().status == 'pending'
+        && (!('ownerNote' in incoming()) || incoming().ownerNote == '')
+        && isTimestampCreate(incoming());
+
+      allow update: if isValidId(proofId)
+        && isAdmin()
+        && isValidPurchaseProof(incoming())
+        && isTimestampUpdate(incoming(), existing())
+        && incoming().submitterUid == existing().submitterUid
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'ownerNote', 'updatedAt']);
+
+      allow delete: if isValidId(proofId) && isAdmin();
+    }
+
+    match /supportTickets/{ticketId} {
+      allow get: if isValidId(ticketId) && (isAdmin() || (isSignedIn() && existing().submitterUid == request.auth.uid));
+      allow list: if isAdmin() || (isSignedIn() && existing().submitterUid == request.auth.uid);
+
+      allow create: if isValidId(ticketId)
+        && isVerifiedUser()
+        && isValidSupportTicket(incoming())
+        && incoming().submitterUid == request.auth.uid
+        && incoming().status == 'open'
+        && (!('adminReply' in incoming()) || incoming().adminReply == '')
+        && isTimestampCreate(incoming());
+
+      allow update: if isValidId(ticketId)
+        && isAdmin()
+        && isValidSupportTicket(incoming())
+        && isTimestampUpdate(incoming(), existing())
+        && incoming().submitterUid == existing().submitterUid
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'adminReply', 'updatedAt']);
+
+      allow delete: if isValidId(ticketId) && isAdmin();
+    }
+  }
+}
+
+);
+      allow delete: if contentId == 'founder' && isAdmin();
       allow create, update: if contentId == 'contact' && isAdmin()
         && incoming().keys().hasOnly(['whatsapp','instagram','social','socialLabel'])
         && incoming().keys().hasAll(['whatsapp','instagram','social','socialLabel'])
