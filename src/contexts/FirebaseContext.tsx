@@ -96,13 +96,11 @@ export function FirebaseProvider({ children }: { children: ReactNode }) {
       return;
     }
 
-    const adminFlag = await checkIsUserAdmin(
-      firebaseUser.uid,
-      firebaseUser.email,
-    );
-    setIsAdminUser(adminFlag);
-
+    const stillCurrent = () => auth.currentUser?.uid === firebaseUser.uid;
     try {
+      const adminFlag = await checkIsUserAdmin(firebaseUser.uid, firebaseUser.email);
+      if (!stillCurrent()) return;
+      setIsAdminUser(adminFlag && firebaseUser.emailVerified);
       let existingProfile = await fetchUserProfile(firebaseUser.uid);
 
       if (!existingProfile && firebaseUser.emailVerified) {
@@ -127,6 +125,7 @@ export function FirebaseProvider({ children }: { children: ReactNode }) {
         existingProfile = await fetchUserProfile(firebaseUser.uid);
       }
 
+      if (!stillCurrent()) return;
       setProfile(existingProfile);
 
       if (firebaseUser.emailVerified && existingProfile) {
@@ -149,7 +148,7 @@ export function FirebaseProvider({ children }: { children: ReactNode }) {
         });
         priv = await fetchUserPrivateSettings(firebaseUser.uid);
       }
-      setPrivateSettings(priv);
+      if (stillCurrent()) setPrivateSettings(priv);
     } catch {
       // Allow UI to handle verification/permission gracefully
     }
@@ -157,27 +156,36 @@ export function FirebaseProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     void reloadPublicConfig();
-    const unsubscribe = onAuthStateChanged(auth, async (nextUser) => {
+    const unsubscribe = onAuthStateChanged(auth, (nextUser) => {
+      // Authentication readiness must not wait for Firestore profile/skills queries.
+      // Clear the prior account's role and data before asynchronous hydration.
+      setProfile(null);
+      setPrivateSettings(null);
+      setIsAdminUser(false);
       setUser(nextUser);
-      await hydrateUserRecords(nextUser);
+      setAuthReady(true);
+      void hydrateUserRecords(nextUser);
+    }, () => {
+      setProfile(null);
+      setPrivateSettings(null);
+      setIsAdminUser(false);
+      setUser(null);
       setAuthReady(true);
     });
     return unsubscribe;
   }, [hydrateUserRecords, reloadPublicConfig]);
 
   const signInWithGoogle = useCallback(async () => {
-    const result = await signInWithPopup(auth, googleProvider);
-    await hydrateUserRecords(result.user);
+    await signInWithPopup(auth, googleProvider);
     setIsAuthModalOpen(false);
-  }, [hydrateUserRecords]);
+  }, []);
 
   const signInWithEmail = useCallback(
     async (email: string, password: string) => {
-      const result = await signInWithEmailAndPassword(auth, email.trim(), password);
-      await hydrateUserRecords(result.user);
+      await signInWithEmailAndPassword(auth, email.trim(), password);
       setIsAuthModalOpen(false);
     },
-    [hydrateUserRecords],
+    [],
   );
 
   const signUpWithEmail = useCallback(
@@ -191,10 +199,9 @@ export function FirebaseProvider({ children }: { children: ReactNode }) {
         await updateProfile(cred.user, { displayName: name.trim() });
       }
       await sendEmailVerification(cred.user);
-      await hydrateUserRecords(cred.user);
       setIsAuthModalOpen(false);
     },
-    [hydrateUserRecords],
+    [],
   );
 
   const resendVerificationEmail = useCallback(async () => {
