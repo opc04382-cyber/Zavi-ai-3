@@ -1,0 +1,6 @@
+# V3 development test
+- QR pairing registers a same-account device relationship; it does not remotely control Android or transmit files, camera or microphone. One-time SHA-256 lookup, explicit phone confirmation, five-minute server-enforced expiry, Firestore transaction, status receipt. Deploy reviewed Firestore rules before use.
+- Gemini and ElevenLabs credential forms save encrypted credentials via the previous vault. Check saved key uses provider metadata only. Owner ElevenLabs preview requires server-only ZAVI_ELEVENLABS_ENABLED=true and explicit credit consent for each request. Gemini owner preview retains existing environment gates. Neither public paid service is activated.
+- Firebase email signup requires password confirmation, Google popup login remains on HTTPS website; local Windows file-origin Google OAuth needs a separate secure desktop flow. Website download screen requires verified sign-in; raw public GitHub assets are not private access-controlled.
+- Selected voice IDs: Sweety Relatable & Conversational and Amogh Calm Podcast & Vlog Host. They may require adding the voices to the owner's ElevenLabs library.
+- Do not publish unsigned EXE or call paid providers without approval. Real tests require the owner Firebase account, Firestore rules deployment, server-only vault settings, provider keys and a Windows/Android pair.
