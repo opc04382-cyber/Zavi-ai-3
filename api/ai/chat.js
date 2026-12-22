@@ -1,16 +1,18 @@
 // Opt-in, owner-only Gemini preview. No provider calls until both gates pass.
 import firebaseConfig from '../../firebase-applet-config.json' with { type: 'json' };
 
+import { readVaultKey } from '../admin/provider-keys.js';
+
 export function createChatHandler({env = process.env, request = fetch, firebaseKey = firebaseConfig.apiKey} = {}) {
   return async (req, res) => {
     res.setHeader('Cache-Control', 'no-store');
     res.setHeader('Content-Type', 'application/json; charset=utf-8');
     const send = (status, body) => { res.statusCode = status; return res.end(JSON.stringify(body)); };
     if (req.method !== 'POST') { res.setHeader('Allow', 'POST'); return send(405, { error: 'POST required.' }); }
-    const key = env.GEMINI_API_KEY?.trim();
+    let key = env.GEMINI_API_KEY?.trim();
     const uid = env.ZAVI_GEMINI_TEST_UID?.trim();
     const model = env.GEMINI_MODEL?.trim();
-    if (env.ZAVI_GEMINI_ENABLED !== 'true' || !key || !uid || !firebaseKey || !model || !/^gemini-[a-zA-Z0-9._-]{1,100}$/.test(model)) {
+    if (env.ZAVI_GEMINI_ENABLED !== 'true' || !uid || !firebaseKey || !model || !/^gemini-[a-zA-Z0-9._-]{1,100}$/.test(model)) {
       return send(503, { error: 'Gemini preview is not enabled or configured.' });
     }
     const token = /^Bearer ([A-Za-z0-9._-]{20,8192})$/.exec(req.headers.authorization ?? '')?.[1];
@@ -24,6 +26,8 @@ export function createChatHandler({env = process.env, request = fetch, firebaseK
       if (!auth.ok) return send(401, { error: 'Session verification failed. Sign in again.' });
       const account = (await auth.json()).users?.[0];
       if (!account || account.localId !== uid || account.emailVerified !== true || account.disabled === true) return send(403, { error: 'Gemini preview is restricted to the verified test account.' });
+      if (!key && env.ZAVI_VAULT_OWNER_UID === uid) key = await readVaultKey('gemini', token, env, request);
+      if (!key) return send(503, { error: 'Gemini key is not configured.' });
       // Only the current message is forwarded in this preview, not saved memories or skills.
       const answer = await request('https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent', {
         method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
