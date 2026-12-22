@@ -2,7 +2,7 @@ name: ZAVI AI unsigned Windows test build
 
 on:
   push:
-    branches: ["development/zavi-python-engine-v1"]
+    branches: ["development/release-validation"]
     paths: [".github/workflows/windows-test-artifact.yml"]
   workflow_dispatch:
 
@@ -10,7 +10,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: zavi-windows-test-artifact
+  group: zavi-windows-test-artifact-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -32,6 +32,8 @@ jobs:
         run: npm.cmd audit --omit=dev --audit-level=high
       - name: TypeScript typecheck
         run: npm.cmd run typecheck
+      - name: Test dashboard, workspace and release policy
+        run: node --test scripts/release-config.test.mjs scripts/preview-admin.test.mjs scripts/female-hologram.test.mjs scripts/four-controls.test.mjs scripts/dashboard-manager.test.mjs scripts/home-download.test.mjs
       - name: Test local control plane
         working-directory: control_plane
         run: |
