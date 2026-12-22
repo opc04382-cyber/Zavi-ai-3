@@ -1,3 +1,4 @@
+import { StudioMedia, StudioActivity, type RequestStage } from "./WorkspaceStudio";
 import { HologramConsole } from "./HologramConsole";
 import { useDashboardConfig } from "../lib/dashboardConfig";
 import { ConversationArchive, OlderMemories } from "./ConversationArchive";
@@ -132,6 +133,7 @@ function FaizanWorkspaceInner({
   const [tickets, setTickets] = useState<SupportTicketDoc[]>([]);
   const [chatInput, setChatInput] = useState("");
   const [isSending, setIsSending] = useState(false);
+  const [requestStage,setRequestStage]=useState<RequestStage>("idle");
   const [isListening, setIsListening] = useState(false);
   const [voiceOutputEnabled, setVoiceOutputEnabled] = useState(true);
   const [availableVoices, setAvailableVoices] = useState<SpeechSynthesisVoice[]>([]);
@@ -391,6 +393,7 @@ function FaizanWorkspaceInner({
       }
 
       setIsSending(true);
+      setRequestStage("saving");
       if (!rawText) setChatInput("");
 
       try {
@@ -428,6 +431,7 @@ function FaizanWorkspaceInner({
         });
 
         let assistantReply = "";
+        setRequestStage("request");
 
         if (aiProvider === "custom-endpoint" && customEndpointUrl.trim()) {
           const response = await fetch(customEndpointUrl.trim(), {
@@ -524,6 +528,7 @@ function FaizanWorkspaceInner({
           },
         ]);
 
+        setRequestStage("reply");
         await appendConversationMessage(user.uid, {
           role: "assistant",
           text: assistantReply,
@@ -531,8 +536,10 @@ function FaizanWorkspaceInner({
           voiceGender: selectedVoiceGender,
         });
 
+        setRequestStage("complete");
         speakText(assistantReply);
       } catch (err) {
+        setRequestStage("failed");
         const msg = err instanceof Error ? err.message : "Could not send message.";
         notifyApp(msg, "error");
       } finally {
@@ -816,7 +823,7 @@ function FaizanWorkspaceInner({
             >
               Get Windows App
             </button>
-            <button type="button" onClick={onOpenAdmin}>Owner Admin Panel</button>
+
           </div>
         </header>
 
@@ -1089,7 +1096,7 @@ function FaizanWorkspaceInner({
                 className="inline-flex items-center gap-1.5 rounded-full border border-[#8DC63F]/40 bg-[#8DC63F]/10 px-3.5 py-1.5 text-xs font-semibold text-[#8DC63F] hover:bg-[#8DC63F]/20"
               >
                 <Shield className="size-3.5" />
-                Owner Admin
+                Open Admin Panel
               </button>
             ) : null}
             <button
@@ -1105,7 +1112,9 @@ function FaizanWorkspaceInner({
       </header>
 
       {/* Main Desktop Shell */}
-      <div className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-6 p-4 sm:p-6">
+      <div className="zavi-studio-shell">
+        <StudioMedia/>
+        <div className="zavi-studio-center">
         {/* Connected workspace navigation and hologram */}
         <HologramConsole
           key={user.uid + ":" + selectedVoiceGender}
@@ -1136,7 +1145,7 @@ function FaizanWorkspaceInner({
               </div>
               <p className="text-[11px] text-[#C0C0C0] truncate">{user.email}</p>
               <p className="text-[11px] text-[#00A651]">
-                {aiProvider === "faizan-cloud" ? "ZAVI AI Cloud Active" : "Custom Endpoint Active"}
+                {aiProvider === "faizan-cloud" ? "ZAVI AI Cloud selected" : "Custom endpoint selected"}
               </p>
             </div>
           }
@@ -1147,6 +1156,8 @@ function FaizanWorkspaceInner({
           {isAdminUser && <a className="zavi-theme-button" href="#voice-preview">ElevenLabs voice preview</a>}
           <button type="button" className="zavi-theme-button" onClick={() => setActiveTab("companion")}><Sparkles className="inline size-4 mr-1" /> AI Companion</button>
           <button type="button" className="zavi-theme-button" onClick={() => setActiveTab("support")}><HelpCircle className="inline size-4 mr-1" /> Updates &amp; Support</button>
+        </div>
+        <StudioActivity stage={requestStage} memoryCount={memories.length} skillCount={skills.filter(s=>s.enabled).length} provider={aiProvider==="faizan-cloud"?"ZAVI cloud":"Custom endpoint"} messageCount={messages.length}/>
         </div>
         {/* Active Workspace Panel */}
         <section className="zavi-workspace-panel flex-1 min-w-0 rounded-3xl border border-white/10 bg-[#060908] p-4 sm:p-6 flex flex-col">
