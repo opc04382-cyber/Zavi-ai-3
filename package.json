@@ -1,9 +1,9 @@
 {
   "name": "faizan-service",
-  "productName": "Faizan Service",
+  "productName": "ZAVI AI",
   "version": "1.0.0",
-  "description": "Faizan Service — The AI Character That Lives in Your PC",
-  "author": "Faizan Service",
+  "description": "ZAVI AI — Personal desktop assistant",
+  "author": "ZAVI AI",
   "private": true,
   "type": "module",
   "main": "electron/main.cjs",
@@ -16,7 +16,8 @@
     "icons:generate": "node scripts/generate-icons.mjs",
     "electron:preview": "npm run build && electron .",
     "electron:dev": "ELECTRON_RENDERER_URL=http://localhost:3000 electron .",
-    "dist:win": "npm run icons:generate && npm run build && electron-builder --win nsis --x64 --config electron-builder.yml --publish never"
+    "dist:win": "npm run test:release-config && npm run icons:generate && npm run build && electron-builder --win nsis --x64 --config electron-builder.yml --publish never",
+    "test:release-config": "node --test scripts/release-config.test.mjs"
   },
   "dependencies": {
     "@animaapp/playground-react-sdk": "0.10.0",
@@ -45,6 +46,6 @@
     "png-to-ico": "^3.0.2",
     "tailwindcss": "^4.3.1",
     "typescript": "~5.6.3",
-    "vite": "6.3.5"
+    "vite": "6.4.6"
   }
 }

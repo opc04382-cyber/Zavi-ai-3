@@ -50,11 +50,10 @@ must be checked in staging with valid test accounts before production.
 ## Windows release
 
 The existing website and staging panel require the exact asset name
-Faizan-Service-Setup.exe from opc04382-cyber/Zavi-ai-3, uploaded to a stable published GitHub
+ZAVI-AI-Setup.exe from opc04382-cyber/Zavi-ai-3, uploaded to a stable published GitHub
 release with a SHA-256 digest. They do not fall back to an arbitrary executable. The digest is
 release metadata, not proof of Authenticode validity; signing and actual binary verification
-remain mandatory before shipping. Current installer branding is inherited from the existing
-Faizan Service codebase. scripts/build-zavi-windows-test.ps1 is a local build/check script
+remain mandatory before shipping. The new ZAVI AI installer has a new filename and icon, while retaining the existing app ID and internal identifiers. scripts/build-zavi-windows-test.ps1 is a local build/check script
 and never publishes or installs. On an authorized Windows test machine, install root
 dependencies using the project's existing dependency workflow, then run the script.
 Manually verify installer signature, SHA-256, install/launch/uninstall under a test account,

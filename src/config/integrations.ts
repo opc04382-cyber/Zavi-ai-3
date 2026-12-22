@@ -11,7 +11,7 @@ import {
 export const SUPER_ADMIN_SETTINGS_STORAGE_KEY =
   "faizan.super-admin.settings.v2";
 
-export const SITE_URL = "https://faizanservice.github.io/faizan-service";
+export const SITE_URL = "https://zavi-ai-website.vercel.app";
 
 export const DEFAULT_RELEASE_DISTRIBUTION: ReleaseDistributionConfig = {
   githubOwner: "opc04382-cyber",
@@ -61,7 +61,7 @@ export const defaultSuperAdminSettings: SuperAdminSettings = {
     mode: "custom",
     baseUrl: "/api/ai/chat",
     healthPath: "/api/health",
-    notes: "Faizan Service Cloud server proxy.",
+    notes: "ZAVI AI Cloud server proxy.",
   },
   storage: {
     mode: "custom",

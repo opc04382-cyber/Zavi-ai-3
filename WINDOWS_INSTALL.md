@@ -1,45 +1,29 @@
-# Faizan Service — Windows Distribution & GitHub Releases Guide
+# ZAVI AI — Windows Distribution & GitHub Releases Guide
 
 ## For End Users (Windows 10 / 11 64-bit)
-1. Download `Faizan-Service-Setup.exe` from the official **Faizan Service** Download page (`#download`) or verified GitHub Release.
-2. Double-click `Faizan-Service-Setup.exe`.
+1. Download `ZAVI-AI-Setup.exe` from the official **ZAVI AI** Download page (`#download`) or verified GitHub Release.
+2. Double-click `ZAVI-AI-Setup.exe`.
 3. Select your installation folder (custom install directory is supported).
 4. Keep **Create Desktop shortcut** and **Create Start Menu shortcut** enabled.
-5. On the final screen, keep **Run Faizan Service** checked and click **Finish** to launch the desktop application immediately.
-6. To uninstall later, open **Windows Settings → Apps → Installed apps → Faizan Service → Uninstall**.
+5. On the final screen, keep **Run ZAVI AI** checked and click **Finish** to launch the desktop application immediately.
+6. To uninstall later, open **Windows Settings → Apps → Installed apps → ZAVI AI → Uninstall**.
 
 No Node.js, npm, terminal commands, or development tools are required on end-user PCs.
 
 ---
 
-## Publishing `Faizan-Service-Setup.exe` via GitHub Releases
+## Local Windows build (staging only)
 
-The repository includes `.github/workflows/build-windows.yml`, which automatically builds `Faizan-Service-Setup.exe` on a clean Windows runner (`windows-latest`) and publishes it to **GitHub Releases**.
+On Windows 10/11 x64 with Node.js installed, run in the repository root:
 
-### Option A: Automated Tag Release (Recommended)
-```bash
-git add .
-git commit -m "Release Faizan Service v1.0.0"
-git tag v1.0.0
-git push origin main --tags
+```powershell
+npm.cmd install
+npm.cmd run typecheck
+npm.cmd run dist:win
+Get-FileHash .\release\ZAVI-AI-Setup.exe -Algorithm SHA256
+Get-AuthenticodeSignature .\release\ZAVI-AI-Setup.exe
 ```
-GitHub Actions will:
-1. Run `npm install` and `npm run typecheck`.
-2. Generate official FS icons (`build/icon.ico`, `build/icon.png`), build Vite (`dist/`), and package `release/Faizan-Service-Setup.exe`.
-3. Create a GitHub Release for `v1.0.0` with `Faizan-Service-Setup.exe` and `SHA256SUMS.txt` attached.
 
-### Option B: Manual GitHub Actions Trigger
-1. Go to your repository on GitHub → **Actions** → **Build & Publish Windows Installer**.
-2. Click **Run workflow**.
-3. Enter the release tag (e.g. `v1.0.0`), ensure **Publish Faizan-Service-Setup.exe to GitHub Releases** is checked, and click **Run workflow**.
+Do not distribute an unsigned or unreviewed build. Test in an isolated Windows account, with no production credentials. Verify install, launch, shortcuts, uninstall, and permission prompts. No automatic publication is authorized. The release workflow requires explicit manual approval and a valid signature. The older Faizan-Service-Setup.exe filename is intentionally not selected as the new official release asset.
 
-### Option C: Local Windows Build
-On any Windows 10/11 64-bit machine with Node.js 20+:
-```bash
-npm install
-npm run icons:generate
-npm run dist:win
-```
-Upload `release/Faizan-Service-Setup.exe` to **Releases → Draft a new release** on GitHub and publish the release.
-
-Once a non-draft, non-prerelease GitHub Release containing `Faizan-Service-Setup.exe` is published, the official **Faizan Service Download Page (`#download`)** automatically verifies it and reveals the direct installer link.
+Vite is pinned to 6.4.6 to address the reported critical vulnerability. Use npm for this staging build; the existing Bun lockfile is not refreshed here. Keep the npm lockfile from the verified Windows build for review. Build-tool findings still require remediation and full audit before publication.

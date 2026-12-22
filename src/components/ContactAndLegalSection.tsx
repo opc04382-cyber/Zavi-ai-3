@@ -32,7 +32,7 @@ export function ContactAndLegalSection() {
       });
       setSubject("");
       setMessage("");
-      notifyApp("Support message sent to Faizan Service.", "success");
+      notifyApp("Support message sent to ZAVI AI.", "success");
     } catch {
       notifyApp("Could not submit support message. Please retry.", "error");
     } finally {
@@ -192,7 +192,7 @@ export function ContactAndLegalSection() {
             </p>
             <p>
               <strong>2. Delivery:</strong> The Windows 64-bit installer (
-              <code>Faizan-Service-Setup.exe</code>) is delivered digitally via
+              <code>ZAVI-AI-Setup.exe</code>) is delivered digitally via
               verified GitHub Releases and our Download portal.
             </p>
             <p>

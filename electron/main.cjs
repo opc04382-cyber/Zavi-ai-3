@@ -2,10 +2,12 @@ const { app, BrowserWindow, Menu, ipcMain, shell } = require("electron");
 const fs = require("node:fs");
 const path = require("node:path");
 
-const APP_NAME = "Faizan Service";
+const APP_NAME = "ZAVI AI";
 const APP_ID = "com.faizanservice.desktop";
 
+// Preserve the previous Electron user-data location while changing the visible name.
 app.setName(APP_NAME);
+app.setPath("userData", path.join(app.getPath("appData"), "Faizan Service"));
 if (process.platform === "win32") {
   app.setAppUserModelId(APP_ID);
 }

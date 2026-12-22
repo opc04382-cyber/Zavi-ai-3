@@ -1,7 +1,7 @@
 import { createHash, randomBytes } from 'node:crypto';
 
 export const REPO = 'opc04382-cyber/Zavi-ai-3';
-export const INSTALLER = 'Faizan-Service-Setup.exe';
+export const INSTALLER = 'ZAVI-AI-Setup.exe';
 export const PAIR_TTL = 5 * 60 * 1000;
 export const VOICES = Object.freeze({ female: 'Sweety', male: 'Amogh' });
 export class Fault extends Error {

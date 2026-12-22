@@ -34,7 +34,7 @@ export class ErrorBoundary extends Component<Props, State> {
   }
 
   componentDidCatch(error: Error, info: ErrorInfo) {
-    console.error("Faizan Service ErrorBoundary:", error, info);
+    console.error("ZAVI AI ErrorBoundary:", error, info);
   }
 
   render() {
@@ -44,10 +44,10 @@ export class ErrorBoundary extends Component<Props, State> {
           <div className="max-w-md w-full rounded-3xl border border-[#8DC63F]/30 bg-[#080d0b] p-7 text-center space-y-4">
             <img
               src={OFFICIAL_LOGO_SRC}
-              alt="Faizan Service logo"
+              alt="ZAVI AI logo"
               className="mx-auto size-14 rounded-2xl object-contain"
             />
-            <h1 className="text-xl font-semibold">Faizan Service Recovery</h1>
+            <h1 className="text-xl font-semibold">ZAVI AI Recovery</h1>
             <p className="text-sm text-[#C0C0C0] break-words">
               {this.state.message}
             </p>

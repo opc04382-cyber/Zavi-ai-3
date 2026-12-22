@@ -7,15 +7,13 @@ const projectRoot = process.cwd();
 const sourceLogoPath = path.join(
   projectRoot,
   "public",
-  "assets",
-  "aistudio",
-  "1000264380_2__470eae9e.webp",
+  "zavi-mark.png",
 );
 const buildDir = path.join(projectRoot, "build");
 const publicDir = path.join(projectRoot, "public");
 
 if (!fs.existsSync(sourceLogoPath)) {
-  throw new Error(`Official Faizan Service logo not found at ${sourceLogoPath}`);
+  throw new Error(`Official ZAVI AI logo not found at ${sourceLogoPath}`);
 }
 
 fs.mkdirSync(buildDir, { recursive: true });
@@ -64,5 +62,5 @@ fs.writeFileSync(path.join(publicDir, "apple-touch-icon.png"), appleTouchBuffer)
 fs.writeFileSync(path.join(publicDir, "logo-fs.png"), logoWebPngBuffer);
 
 console.log(
-  `Generated official Faizan Service icons from ${path.basename(sourceLogoPath)} -> build/icon.ico, build/icon.png, public/favicon.ico, public/favicon-16x16.png, public/favicon-32x32.png, public/apple-touch-icon.png, public/logo-fs.png`,
+  `Generated official ZAVI AI icons from ${path.basename(sourceLogoPath)} -> build/icon.ico, build/icon.png, public/favicon.ico, public/favicon-16x16.png, public/favicon-32x32.png, public/apple-touch-icon.png, public/logo-fs.png`,
 );

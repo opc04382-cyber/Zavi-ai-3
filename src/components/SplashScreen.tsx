@@ -27,7 +27,7 @@ export function SplashScreen({ isDesktop = false, onFinished }: SplashScreenProp
   return (
     <div
       role="status"
-      aria-label="Loading Faizan Service"
+      aria-label="Loading ZAVI AI"
       className={`fixed inset-0 z-[300] flex flex-col items-center justify-center bg-black text-white transition-opacity duration-300 ${
         isFading ? "opacity-0 pointer-events-none" : "opacity-100"
       }`}
@@ -45,7 +45,7 @@ export function SplashScreen({ isDesktop = false, onFinished }: SplashScreenProp
         <div className="relative flex size-24 items-center justify-center rounded-3xl border border-[#8DC63F]/40 bg-black p-2 shadow-[0_0_50px_rgba(141,198,63,0.25)]">
           <img
             src={OFFICIAL_LOGO_SRC}
-            alt="Faizan Service official logo"
+            alt="ZAVI AI official logo"
             className="size-full rounded-2xl object-contain"
           />
         </div>

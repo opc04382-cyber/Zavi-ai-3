@@ -407,7 +407,7 @@ export function FaizanWorkspace({
           const endpoint = resolveApiEndpoint("/api/ai/chat");
           if (!endpoint) {
             throw new Error(
-              "Faizan Service Cloud URL is not set for offline desktop mode. Enter your Cloud Server URL or configure a Custom Endpoint in Settings.",
+              "ZAVI AI Cloud URL is not set for offline desktop mode. Enter your Cloud Server URL or configure a Custom Endpoint in Settings.",
             );
           }
 
@@ -684,14 +684,14 @@ export function FaizanWorkspace({
       setTicketSubject("");
       setTicketMessage("");
       setTickets(await listMySupportTickets(user.uid));
-      notifyApp("Support request submitted to Faizan Service.", "success");
+      notifyApp("Support request submitted to ZAVI AI.", "success");
     } catch {
       notifyApp("Could not send support request.", "error");
     }
   };
 
   const handleCheckUpdates = async () => {
-    setUpdateCheckStatus("Checking official Faizan Service Windows release...");
+    setUpdateCheckStatus("Checking official ZAVI AI Windows release...");
     const result = await verifyLatestWindowsRelease(true);
     if (result.status === "verified") {
       setUpdateCheckStatus(
@@ -712,7 +712,7 @@ export function FaizanWorkspace({
           <div className="flex items-center gap-3">
             <img
               src={OFFICIAL_LOGO_SRC}
-              alt="Faizan Service logo"
+              alt="ZAVI AI logo"
               className="size-10 rounded-xl object-contain border border-[#8DC63F]/40"
             />
             <div>
@@ -746,7 +746,7 @@ export function FaizanWorkspace({
         <main className="mx-auto max-w-xl w-full rounded-3xl border border-[#8DC63F]/30 bg-[#070b09] p-8 text-center space-y-6 shadow-[0_30px_90px_-30px_rgba(141,198,63,0.3)]">
           <img
             src={OFFICIAL_LOGO_SRC}
-            alt="Faizan Service official logo"
+            alt="ZAVI AI official logo"
             className="mx-auto size-20 rounded-2xl object-contain border border-[#8DC63F]/35"
           />
           <div className="space-y-2">
@@ -792,7 +792,7 @@ export function FaizanWorkspace({
         <div className="max-w-md w-full rounded-3xl border border-[#00BFFF]/35 bg-[#070b09] p-7 text-center space-y-4">
           <img
             src={OFFICIAL_LOGO_SRC}
-            alt="Faizan Service logo"
+            alt="ZAVI AI logo"
             className="mx-auto size-14 rounded-2xl object-contain"
           />
           <h1 className="text-2xl font-semibold">Verify Your Email</h1>
@@ -842,7 +842,7 @@ export function FaizanWorkspace({
           <div className="flex items-center gap-3">
             <img
               src={OFFICIAL_LOGO_SRC}
-              alt="Faizan Service logo"
+              alt="ZAVI AI logo"
               className="size-12 rounded-2xl object-contain border border-[#8DC63F]/35"
             />
             <div>
@@ -972,7 +972,7 @@ export function FaizanWorkspace({
           <div className="flex items-center gap-3">
             <img
               src={OFFICIAL_LOGO_SRC}
-              alt="Faizan Service logo"
+              alt="ZAVI AI logo"
               className="size-9 rounded-xl object-contain border border-[#8DC63F]/35"
             />
             <div>
@@ -1065,7 +1065,7 @@ export function FaizanWorkspace({
             <p className="text-[11px] text-[#C0C0C0] truncate">{user.email}</p>
             <p className="text-[11px] text-[#00A651]">
               {aiProvider === "faizan-cloud"
-                ? "Faizan Service Cloud Active"
+                ? "ZAVI AI Cloud Active"
                 : "Custom Endpoint Active"}
             </p>
           </div>
@@ -1090,7 +1090,7 @@ export function FaizanWorkspace({
                   >
                     <img
                       src={OFFICIAL_LOGO_SRC}
-                      alt="Faizan Service AI orb"
+                      alt="ZAVI AI AI orb"
                       className="size-12 rounded-xl object-contain"
                     />
                   </button>
@@ -1319,7 +1319,7 @@ export function FaizanWorkspace({
                   maxLength={1000}
                   value={memContent}
                   onChange={(e) => setMemContent(e.target.value)}
-                  placeholder="What should Faizan Service remember about you?"
+                  placeholder="What should ZAVI AI remember about you?"
                   rows={2}
                   className="sm:col-span-3 rounded-xl border border-white/15 bg-black/60 px-3 py-2 text-sm text-white"
                 />
@@ -1555,7 +1555,7 @@ export function FaizanWorkspace({
               >
                 <div className="flex items-center gap-2 text-base font-semibold">
                   <Cpu className="size-4 text-[#00BFFF]" />
-                  <span>Faizan Service Cloud, Voice &amp; Optional API Config</span>
+                  <span>ZAVI AI Cloud, Voice &amp; Optional API Config</span>
                 </div>
                 <div className="grid gap-4 sm:grid-cols-2">
                   <label className="space-y-1 text-xs">
@@ -1565,7 +1565,7 @@ export function FaizanWorkspace({
                       onChange={(e) => setAiProvider(e.target.value as AiProviderMode)}
                       className="w-full rounded-xl border border-white/15 bg-black/60 px-3 py-2 text-sm text-white"
                     >
-                      <option value="faizan-cloud">Faizan Service Cloud (Included Free)</option>
+                      <option value="faizan-cloud">ZAVI AI Cloud (Included Free)</option>
                       <option value="custom-endpoint">Custom OpenAI-Compatible Endpoint</option>
                     </select>
                   </label>

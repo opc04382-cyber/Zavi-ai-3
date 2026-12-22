@@ -12,7 +12,7 @@ export function selectOfficialInstaller(
   assets: ReleaseAsset[],
 ): ReleaseAsset | undefined {
   if (owner !== "opc04382-cyber" || repo !== "Zavi-ai-3" ||
-      assetName !== "Faizan-Service-Setup.exe" ||
+      assetName !== "ZAVI-AI-Setup.exe" ||
       typeof tag !== "string" || !/^v?[0-9][A-Za-z0-9._-]{0,60}$/.test(tag)) return undefined;
   const url = "https://github.com/" + owner + "/" + repo + "/releases/download/" +
     encodeURIComponent(tag) + "/" + assetName;

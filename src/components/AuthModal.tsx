@@ -99,7 +99,7 @@ export function AuthModal() {
           <div className="flex items-center gap-3">
             <img
               src={OFFICIAL_LOGO_SRC}
-              alt="Faizan Service logo"
+              alt="ZAVI AI logo"
               className="size-10 rounded-xl object-contain border border-[#8DC63F]/30"
             />
             <div>
@@ -209,7 +209,7 @@ export function AuthModal() {
           <span>
             {mode === "signup"
               ? "Already registered?"
-              : "New to Faizan Service?"}
+              : "New to ZAVI AI?"}
           </span>
           <button
             type="button"

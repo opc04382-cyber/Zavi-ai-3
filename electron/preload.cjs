@@ -10,7 +10,7 @@ const appVersion = versionArg
 const desktopBridge = {
   isDesktop: true,
   platform: process.platform,
-  appName: "Faizan Service",
+  appName: "ZAVI AI",
   appVersion,
   openExternal: (url) => ipcRenderer.invoke("faizan:open-external", url),
 };

@@ -9,16 +9,16 @@ try {
     if ($LASTEXITCODE -ne 0) { throw 'Python tests failed.' }
     Push-Location control_plane
     try {
-        npm ci --ignore-scripts --no-audit --no-fund
+        npm.cmd ci --ignore-scripts --no-audit --no-fund
         if ($LASTEXITCODE -ne 0) { throw 'Control plane dependency install failed.' }
-        npm test
+        npm.cmd test
         if ($LASTEXITCODE -ne 0) { throw 'Control plane tests failed.' }
     } finally { Pop-Location }
-    npm run typecheck
+    npm.cmd run typecheck
     if ($LASTEXITCODE -ne 0) { throw 'Type check failed. Install root dependencies first.' }
-    npm run dist:win
+    npm.cmd run dist:win
     if ($LASTEXITCODE -ne 0) { throw 'Windows packaging failed.' }
-    $installer = Get-Item 'release/Faizan-Service-Setup.exe'
+    $installer = Get-Item 'release/ZAVI-AI-Setup.exe'
     if ($installer.Length -le 0) { throw 'Installer missing or empty.' }
     $digest = (Get-FileHash -Algorithm SHA256 -Path $installer.FullName).Hash.ToLowerInvariant()
     "$digest  $($installer.Name)" | Set-Content -Encoding ascii release/SHA256SUMS.txt
