@@ -99,6 +99,9 @@ export function SuperAdminPanel({
   const [cloudHealth, setCloudHealth] = useState<{
     ok: boolean;
     cloudAiConfigured: boolean;
+    cloudAiEnabled?: boolean;
+    providerChecks?: string;
+    voiceEndpointAvailable?: boolean;
   } | null>(null);
   const [isLoading, setIsLoading] = useState(false);
 
@@ -145,7 +148,7 @@ export function SuperAdminPanel({
   useEffect(() => {
     void loadAllAdminData();
     fetch("/api/health")
-      .then((res) => res.json())
+      .then((res) => { if (!res.ok) throw new Error("Health unavailable"); return res.json(); })
       .then((data) => setCloudHealth(data))
       .catch(() => setCloudHealth(null));
   }, [loadAllAdminData]);
@@ -388,12 +391,14 @@ export function SuperAdminPanel({
                 Cloud AI Server
               </p>
               <p className="text-sm font-semibold text-white">
-                {cloudHealth?.ok ? "Online (/api/ai/chat)" : "Static / Offline"}
+                {cloudHealth?.ok ? "Web backend reachable" : "Static / Offline"}
               </p>
               <p className="text-xs text-[#C0C0C0]">
                 Server Gemini Key:{" "}
                 {cloudHealth?.cloudAiConfigured ? "Configured" : "Not configured"}
               </p>
+              <p className="text-xs text-[#C0C0C0]">Gemini chat: {cloudHealth?.cloudAiEnabled ? "Owner preview enabled (live provider not verified)" : "Disabled / awaiting configuration"}</p>
+              <p className="text-xs text-[#C0C0C0]">ElevenLabs voice: {cloudHealth?.voiceEndpointAvailable ? "Endpoint available (not live-tested)" : "Not connected to web audio"}</p>
             </div>
             <div className="rounded-2xl border border-white/10 bg-[#070b09] p-5 space-y-2">
               <p className="text-[11px] uppercase tracking-[0.18em] text-[#C0C0C0]">
@@ -547,6 +552,18 @@ export function SuperAdminPanel({
             <h2 className="text-lg font-semibold">
               Website, Pricing, Auth &amp; Cloud AI Configuration
             </h2>
+            <div className="grid gap-3 md:grid-cols-2">
+              <article className="rounded-2xl border border-white/10 bg-black/40 p-4 space-y-2">
+                <h3 className="font-semibold">Gemini · conversation</h3>
+                <p className="text-xs text-gray-300">Chat key, model and verified test account are configured only on the server. The public Cloud AI checkbox does not authorize billing or enable the protected backend.</p>
+                <a className="text-sm text-[#00BFFF] underline" href="https://vercel.com/tocalculator/zavi-ai-website/settings/environment-variables" target="_blank" rel="noreferrer">Open secure API settings</a>
+              </article>
+              <article className="rounded-2xl border border-white/10 bg-black/40 p-4 space-y-2">
+                <h3 className="font-semibold">ElevenLabs · voice</h3>
+                <p className="text-xs text-gray-300">Sweety (female) and Amogh (male) are selected presets. Live web/desktop voice still requires provider integration, a private key and credit approval.</p>
+                <a className="text-sm text-[#00BFFF] underline" href="https://elevenlabs.io/app/settings/api-keys" target="_blank" rel="noreferrer">Open ElevenLabs API settings</a>
+              </article>
+            </div>
             <div className="grid gap-4 md:grid-cols-2">
               <label className="space-y-1 text-xs">
                 <span className="text-[#C0C0C0]">Brand Name</span>
