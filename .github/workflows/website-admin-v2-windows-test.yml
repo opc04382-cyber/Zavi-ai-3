@@ -1,0 +1,33 @@
+name: Website admin v2 Windows test
+on:
+  push:
+    branches: ["development/website-admin-v2"]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - run: npm install --no-audit --no-fund
+      - run: node --test scripts/provider-vault.test.mjs scripts/gemini-preview.test.mjs
+      - run: npm run typecheck
+      - run: npm run dist:win
+      - name: Hash installer
+        shell: pwsh
+        run: |
+          $installer = "release/ZAVI-AI-Setup.exe"
+          if (-not (Test-Path $installer)) { throw "Installer missing" }
+          $hash = (Get-FileHash -Path $installer -Algorithm SHA256).Hash.ToLower()
+          "$hash  ZAVI-AI-Setup.exe" | Out-File -FilePath release/SHA256SUMS.txt -Encoding utf8
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ZAVI-AI-Setup-Windows-x64-test
+          path: |
+            release/ZAVI-AI-Setup.exe
+            release/SHA256SUMS.txt
+          retention-days: 1
