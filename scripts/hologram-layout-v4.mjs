@@ -22,5 +22,5 @@ try{
   console.log("PASS viewport",width,styles);
   await page.close();
  }
- const reduced=await browser.newPage({viewport:{width:390,height:844},reducedMotion:"reduce"});await reduced.goto(base);await reduced.locator(".zavi-home-portrait .zavi-portrait-hair").waitFor();assert.equal(await reduced.locator(".zavi-home-portrait .zavi-portrait-hair").first().evaluate(el=>getComputedStyle(el).animationName),"none");await reduced.close();console.log("PASS reduced motion");
+ const reduced=await browser.newPage({viewport:{width:390,height:844},reducedMotion:"reduce"});await reduced.goto(base);await reduced.locator(".zavi-home-portrait .zavi-portrait-hair.zavi-hair-b").waitFor();assert.equal(await reduced.locator(".zavi-home-portrait .zavi-portrait-hair.zavi-hair-b").evaluate(el=>getComputedStyle(el).animationName),"none");await reduced.close();console.log("PASS reduced motion");
 } finally {if(browser)await browser.close();server.kill();}
