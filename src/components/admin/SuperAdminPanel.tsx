@@ -19,7 +19,6 @@ import { DashboardDesignAdmin } from "./DashboardDesignAdmin";
 import { firebaseConfig } from "../../lib/firebase";
 import {
   deleteFaqItem,
-  grantAdminRole,
   listAdmins,
   listAllReviewsAdmin,
   listDynamicFaqs,
@@ -109,9 +108,6 @@ export function SuperAdminPanel({
   const [isLoading, setIsLoading] = useState(false);
 
   // Grant admin form
-  const [newAdminUid, setNewAdminUid] = useState("");
-  const [newAdminEmail, setNewAdminEmail] = useState("");
-  const [newAdminRole, setNewAdminRole] = useState<"admin" | "owner">("admin");
 
   // New FAQ form
   const [faqQ, setFaqQ] = useState("");
@@ -217,7 +213,7 @@ export function SuperAdminPanel({
             {OFFICIAL_PRODUCT_NAME} Owner Admin
           </h1>
           <p className="text-sm text-[#C0C0C0]">
-            Sign in with your verified administrator or owner account (
+            Sign in with your verified owner account (
             {OFFICIAL_BOOTSTRAPPED_OWNER_EMAIL}) to open the control center.
           </p>
           <div className="zavi-welcome-actions">
@@ -250,7 +246,7 @@ export function SuperAdminPanel({
           <h1 className="text-2xl font-bold">{isVerified ? "Administrator Access Required" : "Verify Your Email"}</h1>
           <p className="text-sm text-[#C0C0C0]">
             Signed in as <span className="text-white">{user.email}</span>. Only
-            verified administrators or the owner account (
+            the verified owner account (
             {OFFICIAL_BOOTSTRAPPED_OWNER_EMAIL}) can access this panel.
           </p>
           {!isVerified ? <div className="flex flex-wrap justify-center gap-2"><button type="button" className="rounded-xl border border-white/20 px-3 py-2" onClick={() => void resendVerificationEmail().then(() => notifyApp("Verification email sent", "success")).catch(() => notifyApp("Could not send verification email", "error"))}>Resend verification email</button><button type="button" className="rounded-xl border border-white/20 px-3 py-2" onClick={() => void refreshUserState().catch(() => notifyApp("Could not refresh account", "error"))}>I verified my email</button></div> : null}
@@ -442,15 +438,7 @@ export function SuperAdminPanel({
                         UID: {u.uid} · {u.selectedCharacter} ({u.selectedVoiceGender})
                       </p>
                     </div>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setNewAdminUid(u.uid);
-                      }}
-                      className="rounded-full border border-white/15 px-3 py-1 text-[11px] text-[#00BFFF] hover:bg-white/10 shrink-0"
-                    >
-                      Select UID
-                    </button>
+
                   </div>
                 ))}
               </div>
@@ -459,63 +447,9 @@ export function SuperAdminPanel({
             <section className="rounded-3xl border border-white/10 bg-[#070b09] p-6 space-y-4">
               <h2 className="text-lg font-semibold">Admins &amp; RBAC Roles</h2>
               <p className="text-xs text-[#C0C0C0]">
-                Bootstrapped Owner: {OFFICIAL_BOOTSTRAPPED_OWNER_EMAIL}. Grant or
-                revoke additional admins by UID below.
+                Only the verified owner account has administrator access. Legacy records below can be removed; they do not grant access.
               </p>
 
-              {isBootstrappedOwner ? (
-                <form
-                  onSubmit={async (e) => {
-                    e.preventDefault();
-                    if (!newAdminUid.trim() || !newAdminEmail.trim()) return;
-                    await grantAdminRole(
-                      newAdminUid.trim(),
-                      newAdminEmail.trim(),
-                      newAdminRole,
-                      user.uid,
-                    );
-                    setNewAdminUid("");
-                    setNewAdminEmail("");
-                    setAdmins(await listAdmins());
-                    notifyApp("Admin role granted.", "success");
-                  }}
-                  className="grid gap-3 rounded-2xl border border-white/10 bg-black/40 p-4"
-                >
-                  <input
-                    required
-                    value={newAdminUid}
-                    onChange={(e) => setNewAdminUid(e.target.value)}
-                    placeholder="User UID"
-                    className="rounded-xl border border-white/15 bg-black/60 px-3 py-2 text-xs text-white"
-                  />
-                  <input
-                    type="email"
-                    required
-                    value={newAdminEmail}
-                    onChange={(e) => setNewAdminEmail(e.target.value)}
-                    placeholder="Admin email"
-                    className="rounded-xl border border-white/15 bg-black/60 px-3 py-2 text-xs text-white"
-                  />
-                  <div className="flex gap-2">
-                    <select
-                      value={newAdminRole}
-                      onChange={(e) =>
-                        setNewAdminRole(e.target.value as "admin" | "owner")
-                      }
-                      className="rounded-xl border border-white/15 bg-black/60 px-3 py-2 text-xs text-white"
-                    >
-                      <option value="admin">Admin</option>
-                      <option value="owner">Co-Owner</option>
-                    </select>
-                    <button
-                      type="submit"
-                      className="flex-1 rounded-full bg-[#8DC63F] px-4 py-2 text-xs font-semibold text-black"
-                    >
-                      Grant Admin Role
-                    </button>
-                  </div>
-                </form>
-              ) : null}
 
               <div className="space-y-2">
                 {admins.map((a) => (
