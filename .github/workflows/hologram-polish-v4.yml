@@ -1,0 +1,59 @@
+name: ZAVI V4 responsive and Windows test
+on:
+  push:
+    branches: ["development/hologram-polish-v4"]
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - run: npm install --no-audit --no-fund --no-save playwright
+      - run: npx playwright install --with-deps chromium
+      - run: npm run typecheck
+      - run: node --test scripts/hologram-v4.test.mjs scripts/provider-vault.test.mjs scripts/gemini-preview.test.mjs scripts/pairing-v3.test.mjs scripts/voice-preview.test.mjs
+      - run: npm run build
+      - run: node scripts/hologram-layout-v4.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ZAVI-V4-layout-screenshots
+          path: test-screenshots/
+          retention-days: 1
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - run: npm install --no-audit --no-fund
+      - run: npm run typecheck
+      - run: npm run dist:win
+      - name: Hash and smoke test installed app
+        shell: pwsh
+        run: |
+          $installer = (Resolve-Path "release/ZAVI-AI-Setup.exe").Path
+          $hash = (Get-FileHash -Path $installer -Algorithm SHA256).Hash.ToLower()
+          "$hash  ZAVI-AI-Setup.exe" | Out-File release/SHA256SUMS.txt -Encoding utf8
+          $target = Join-Path $env:RUNNER_TEMP 'ZaviV4Smoke'
+          Start-Process -FilePath $installer -ArgumentList "/S", "/D=$target" -Wait
+          $app = Get-ChildItem $target -Filter '*.exe' | Where-Object { $_.Name -notlike 'Uninstall*' } | Select-Object -First 1
+          if (-not $app) { throw 'Installed application missing' }
+          $proc = Start-Process -FilePath $app.FullName -PassThru
+          Start-Sleep -Seconds 12
+          $proc.Refresh()
+          if ($proc.HasExited) { throw 'Installed app exited prematurely' }
+          Stop-Process -Id $proc.Id -Force
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ZAVI-AI-V4-Windows-test
+          path: |
+            release/ZAVI-AI-Setup.exe
+            release/SHA256SUMS.txt
+          retention-days: 1
