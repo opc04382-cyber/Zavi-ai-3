@@ -14,6 +14,7 @@ import {
   Users,
 } from "lucide-react";
 import { useFirebase } from "../../contexts/FirebaseContext";
+import { SiteSettings } from "./SiteSettings";
 import { DashboardDesignAdmin } from "./DashboardDesignAdmin";
 import { firebaseConfig } from "../../lib/firebase";
 import {
@@ -556,6 +557,7 @@ export function SuperAdminPanel({
             <h2 className="text-lg font-semibold">
               Website, Pricing, Auth &amp; Cloud AI Configuration
             </h2>
+            <SiteSettings />
             <div className="grid gap-3 md:grid-cols-2">
               <article className="rounded-2xl border border-white/10 bg-black/40 p-4 space-y-2">
                 <h3 className="font-semibold">Gemini · conversation</h3>
