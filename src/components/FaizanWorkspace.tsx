@@ -466,9 +466,16 @@ function FaizanWorkspaceInner({
             );
           }
 
+          // Only the same-origin HTTPS ZAVI backend may receive the Firebase session token.
+          const headers: Record<string, string> = { "Content-Type": "application/json" };
+          const cloudUrl = new URL(endpoint, window.location.href);
+          if (window.location.protocol === "https:" && cloudUrl.origin === window.location.origin) {
+            headers.Authorization = `Bearer ${await user.getIdToken()}`;
+          }
           const response = await fetch(endpoint, {
             method: "POST",
-            headers: { "Content-Type": "application/json" },
+            redirect: "error",
+            headers,
             body: JSON.stringify({
               message: prompt,
               history: messages.slice(-8).map((m) => ({
