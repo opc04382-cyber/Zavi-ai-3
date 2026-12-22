@@ -122,7 +122,7 @@ function FaizanWorkspaceInner({
   } = useFirebase();
 
   const dashboard = useDashboardConfig(Boolean(user && isVerified));
-  const [activeTab, setActiveTab] = useState<WorkspaceTab>("companion");
+  const [activeTab, setActiveTab] = useState<WorkspaceTab>(()=>{const tab=window.location.hash.split("/")[1];return tab==="memories"||tab==="skills"||tab==="character"||tab==="settings"?tab:"companion";});
   const [devicePreferences, setDevicePreferences] = useState<{ uid: string; theme: WorkspaceTheme; microphone: boolean }>({ uid: "", theme: "ocean", microphone: false });
   const theme = user?.uid === devicePreferences.uid ? devicePreferences.theme : "ocean";
   const microphoneAllowed = Boolean(user && user.uid === devicePreferences.uid && devicePreferences.microphone);
@@ -1143,6 +1143,8 @@ function FaizanWorkspaceInner({
         />
 
         <div className="flex flex-wrap gap-2" aria-label="Other workspace actions">
+          <a className="zavi-theme-button" href="#pair">Pair Android via QR</a>
+          {isAdminUser && <a className="zavi-theme-button" href="#voice-preview">ElevenLabs voice preview</a>}
           <button type="button" className="zavi-theme-button" onClick={() => setActiveTab("companion")}><Sparkles className="inline size-4 mr-1" /> AI Companion</button>
           <button type="button" className="zavi-theme-button" onClick={() => setActiveTab("support")}><HelpCircle className="inline size-4 mr-1" /> Updates &amp; Support</button>
         </div>
