@@ -1,7 +1,7 @@
 // Official ZAVI AI Brand Identity Constants
 export const OFFICIAL_PRODUCT_NAME = "ZAVI AI";
 export const OFFICIAL_COMPANY_NAME = "Faizan Service";
-export const OFFICIAL_FOUNDER_NAME = "Faizan Razak";
+export const OFFICIAL_FOUNDER_NAME = "Faizan Razzaq";
 export const OFFICIAL_INSTALLER_FILENAME = "ZAVI-AI-Setup.exe";
 export const OFFICIAL_BOOTSTRAPPED_OWNER_EMAIL = "opc04382@gmail.com";
 
