@@ -1,0 +1,19 @@
+/* A fixed-size sprite tile; portrait/body never animate or scale. Only masked hair tips move. */
+.zavi-portrait-stage{width:100%;position:relative;aspect-ratio:1;max-width:100%;overflow:hidden;border-radius:16px;background:#000;isolation:isolate}
+.zavi-portrait-tile{position:absolute;inset:0;overflow:hidden;mask-image:linear-gradient(to bottom,#000 0%,#000 84%,transparent 90%);-webkit-mask-image:linear-gradient(to bottom,#000 0%,#000 84%,transparent 90%)}
+.zavi-portrait-stage[data-facing="right"] .zavi-portrait-tile{transform:scaleX(-1)}
+.zavi-portrait-base,.zavi-portrait-hair{position:absolute;inset:0;background-image:var(--zavi-sprite);background-position:var(--zavi-position);background-size:300% 200%;background-repeat:no-repeat}
+.zavi-portrait-hair{pointer-events:none;transform-origin:50% 20%;--sway:1%;--tilt:1deg;animation:zavi-hair-breeze 5.5s ease-in-out infinite alternate}
+.zavi-hair-a{clip-path:polygon(8% 48%,24% 42%,34% 50%,32% 67%,40% 86%,12% 86%,8% 74%)}
+.zavi-hair-b{clip-path:polygon(68% 46%,80% 42%,90% 54%,94% 85%,66% 86%,70% 68%);animation-delay:-2.4s;animation-direction:alternate-reverse}
+.zavi-portrait-stage[data-style="cyan-straight"] .zavi-portrait-hair{--sway:.6%;--tilt:.6deg}
+.zavi-portrait-stage[data-style="violet-waves"] .zavi-hair-a,.zavi-portrait-stage[data-style="silver-curls"] .zavi-hair-a{clip-path:polygon(4% 37%,25% 31%,36% 45%,30% 58%,45% 86%,5% 86%);--sway:1.1%}
+.zavi-portrait-stage[data-style="teal-sweep"] .zavi-hair-a,.zavi-portrait-stage[data-style="indigo-layers"] .zavi-hair-a{clip-path:polygon(5% 31%,26% 26%,36% 43%,33% 59%,43% 86%,6% 86%);--sway:1.15%}
+.zavi-portrait-stage[data-style="emerald-pony"] .zavi-hair-a{display:none}
+.zavi-portrait-stage[data-style="emerald-pony"] .zavi-hair-b{clip-path:polygon(61% 32%,77% 23%,87% 42%,91% 64%,96% 85%,63% 86%,72% 65%);--sway:1.2%;--tilt:.9deg}
+.zavi-portrait-stage[data-gender="male"] .zavi-portrait-hair{--sway:.35%;--tilt:.35deg;transform-origin:50% 15%;animation-duration:4.5s}
+.zavi-portrait-stage[data-gender="male"] .zavi-hair-a{clip-path:polygon(24% 4%,49% 3%,48% 16%,32% 21%,24% 31%,20% 20%)}
+.zavi-portrait-stage[data-gender="male"] .zavi-hair-b{clip-path:polygon(52% 4%,74% 8%,81% 21%,76% 29%,64% 15%,52% 13%)}
+.zavi-portrait-stage[data-style="silver-waves"] .zavi-hair-a,.zavi-portrait-stage[data-style="indigo-male-layers"] .zavi-hair-a{clip-path:polygon(20% 4%,50% 3%,47% 16%,30% 21%,23% 35%,17% 25%);--sway:.5%}
+@keyframes zavi-hair-breeze{from{transform:translateX(calc(var(--sway) * -1)) skewX(calc(var(--tilt) * -1))}to{transform:translateX(var(--sway)) skewX(var(--tilt))}}
+@media(prefers-reduced-motion:reduce){.zavi-portrait-hair{animation:none;transform:none}}
