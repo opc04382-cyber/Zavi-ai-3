@@ -495,7 +495,8 @@ service cloud.firestore {
       allow create, update: if contentId == 'founder' && isAdmin()
         && incoming().keys().hasOnly(['photoData']) && incoming().keys().hasAll(['photoData'])
         && incoming().photoData is string && incoming().photoData.size() <= 300000
-        && incoming().photoData.matches('^data:image/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+
+        && incoming().photoData.matches('^data:image/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$');
+      allow delete: if contentId == 'founder' && isAdmin();
       allow create, update: if contentId == 'contact' && isAdmin()
         && incoming().keys().hasOnly(['whatsapp','instagram','social','socialLabel'])
         && incoming().keys().hasAll(['whatsapp','instagram','social','socialLabel'])
