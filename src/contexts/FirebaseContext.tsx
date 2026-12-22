@@ -247,7 +247,7 @@ export function FirebaseProvider({ children }: { children: ReactNode }) {
       profile,
       privateSettings,
       publicConfig,
-      isAdminUser: isAdminUser || isBootstrappedOwner,
+      isAdminUser: isBootstrappedOwner,
       isBootstrappedOwner,
       isVerified: Boolean(user?.emailVerified),
       isAuthModalOpen,
