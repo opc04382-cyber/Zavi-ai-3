@@ -14,6 +14,7 @@ import {
   Users,
 } from "lucide-react";
 import { useFirebase } from "../../contexts/FirebaseContext";
+import { DashboardDesignAdmin } from "./DashboardDesignAdmin";
 import { firebaseConfig } from "../../lib/firebase";
 import {
   deleteFaqItem,
@@ -62,6 +63,7 @@ type AdminTab =
   | "overview"
   | "users"
   | "website"
+  | "dashboard"
   | "releases"
   | "content"
   | "support";
@@ -341,6 +343,7 @@ export function SuperAdminPanel({
               { id: "overview" as const, label: "System & Database", icon: Database },
               { id: "users" as const, label: `Users & Admins (${users.length})`, icon: Users },
               { id: "website" as const, label: "Website, Pricing & Cloud", icon: Sliders },
+              { id: "dashboard" as const, label: "Dashboard Designs", icon: Sliders },
               { id: "releases" as const, label: "Releases & Updates", icon: Download },
               { id: "content" as const, label: `FAQs & Reviews (${reviews.length})`, icon: FileText },
               { id: "support" as const, label: `Support & Proofs (${tickets.length + proofs.length})`, icon: LifeBuoy },
@@ -536,6 +539,8 @@ export function SuperAdminPanel({
             </section>
           </div>
         ) : null}
+
+        {activeTab === "dashboard" ? <DashboardDesignAdmin key={user.uid} uid={user.uid} /> : null}
 
         {activeTab === "website" ? (
           <section className="rounded-3xl border border-white/10 bg-[#070b09] p-6 space-y-5">
@@ -1008,3 +1013,4 @@ export function SuperAdminPanel({
     </div>
   );
 }
+

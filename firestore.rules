@@ -487,6 +487,19 @@ service cloud.firestore {
     // =========================================================================
     // Public Configuration & FAQ (Public Read, Admin Write)
     // =========================================================================
+    // The global template stores only one allowlisted dashboard ID, never user avatars.
+    match /dashboardConfig/{configId} {
+      allow get: if configId == 'active';
+      allow list, delete: if false;
+      allow create, update: if configId == 'active' && isAdmin()
+        && incoming().keys().hasAll(['skinId', 'updatedBy', 'updatedAt'])
+        && incoming().keys().hasOnly(['skinId', 'updatedBy', 'updatedAt'])
+        && incoming().skinId in ['cyan-future', 'emerald', 'neon-galaxy', 'silver-blue',
+          'minimal-glass', 'royal-gold', 'crystal', 'red-cyber', 'neon-flow', 'cosmic-orb']
+        && incoming().updatedBy == request.auth.uid
+        && incoming().updatedAt == request.time;
+    }
+
     match /appConfig/{configId} {
       allow get: if configId == 'public';
       allow list: if false;
@@ -616,3 +629,4 @@ service cloud.firestore {
     }
   }
 }
+

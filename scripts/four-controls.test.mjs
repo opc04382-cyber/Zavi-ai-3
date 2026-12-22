@@ -9,7 +9,7 @@ const data = source("src/lib/dataService.ts");
 test("exactly four linked controls, in the requested order", () => {
   assert.deepEqual(CONTROL_TABS, ["memories","skills","character","settings"]);
   assert.match(workspace, /navigation=\{CONTROL_TABS.map/);
-  assert.match(consoleSource, /navigation.map\(\(item, index\)/);
+  assert.match(consoleSource, /<DashboardWires skin=\{skin\} items=\{navigation\}/);
   for (const tab of CONTROL_TABS) assert.match(workspace, new RegExp('activeTab === "' + tab + '"'));
 });
 test("theme validation and four real workspace palettes", () => {

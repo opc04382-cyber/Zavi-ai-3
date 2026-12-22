@@ -37,8 +37,8 @@ test("both onboarding and the workspace use account/gender key and preserve navi
   assert.match(source, /localStorage\.setItem\(key, next\)/);
 });
 test("wire paths are associated with each navigation item; motion can be disabled", () => {
-  assert.match(source, /navigation\.map\(\(item, index\)/);
-  assert.match(source, /clipPath:/);
+  assert.match(source, /<DashboardWires skin=\{skin\} items=\{navigation\}/);
+  assert.match(source, /data-dashboard-skin=\{skin.id\}/);
   assert.match(source, /checked=\{motion\}/);
   assert.match(css, /@media\(prefers-reduced-motion:reduce\)[^]*animation:none/);
   assert.match(css, /@media\(max-width:420px\)/);

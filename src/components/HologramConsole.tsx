@@ -1,5 +1,8 @@
 import { useState, type ReactNode } from "react";
 import "./hologram-console.css";
+import "./dashboard-skins.css";
+import { DashboardWires, dashboardSkinStyle } from "./DashboardWires";
+import { resolveDashboardSkin, type DashboardSkinId } from "./dashboard-skins";
 import { FEMALE_STYLES, MALE_STYLES, type Style, resolveHologramSelection, hologramPreferenceKey } from "./hologram-model";
 
 const femaleSprite = new URL("../assets/female-holograms.webp", import.meta.url).href;
@@ -12,11 +15,12 @@ function getPreference(key: string) {
 }
 
 export function HologramConsole({
-  accountId, gender, name, navigation = [], enabledSkills = [], accountDetails, listening = false, appearanceOpen = false,
+  accountId, gender, name, navigation = [], enabledSkills = [], accountDetails, listening = false, appearanceOpen = false, dashboardSkin,
 }: {
   accountId: string; gender: "female" | "male"; name: string;
-  navigation?: NavigationItem[]; enabledSkills?: string[]; accountDetails?: ReactNode; listening?: boolean; appearanceOpen?: boolean;
+  navigation?: NavigationItem[]; enabledSkills?: string[]; accountDetails?: ReactNode; listening?: boolean; appearanceOpen?: boolean; dashboardSkin?: DashboardSkinId;
 }) {
+  const skin = resolveDashboardSkin(dashboardSkin);
   const styles = gender === "female" ? FEMALE_STYLES : MALE_STYLES;
   const sprite = gender === "female" ? femaleSprite : maleSprite;
   // Maintain compatibility with existing female selections.
@@ -58,7 +62,7 @@ export function HologramConsole({
   }
 
   return (
-    <section className="zavi-console" aria-label="AI hologram and controls" data-listening={listening}>
+    <section className="zavi-console" aria-label="AI hologram and controls" data-listening={listening} data-dashboard-skin={skin.id} data-dashboard-frame={skin.frame} style={dashboardSkinStyle(skin)}>
       <div className={navigation.length ? "zavi-console-network" : "zavi-console-onboarding"}>
         {navigation.length > 0 && <>
           <div className="zavi-console-nav">
@@ -76,13 +80,7 @@ export function HologramConsole({
             </div>}
             {accountDetails}
           </div>
-          <div className={`zavi-console-wires ${motion ? "zavi-wires-moving" : ""}`} aria-hidden="true">
-            {navigation.map((item, index) => {
-              const y = (index + .5) * 100 / navigation.length;
-              return <span key={item.id} data-active={item.active}
-                style={{ clipPath: `polygon(0 ${y - .28}%, 100% 49.72%, 100% 50.28%, 0 ${y + .28}%)` }} />;
-            })}
-          </div>
+          <DashboardWires skin={skin} items={navigation} motion={motion} />
         </>}
         <div className="zavi-console-display">
           <div className="zavi-console-visual">

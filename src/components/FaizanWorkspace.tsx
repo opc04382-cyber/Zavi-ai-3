@@ -1,4 +1,5 @@
 import { HologramConsole } from "./HologramConsole";
+import { useDashboardConfig } from "../lib/dashboardConfig";
 import { ConversationArchive, OlderMemories } from "./ConversationArchive";
 import { SkillPermissions } from "./SkillPermissions";
 import { CONTROL_TABS, THEMES, type WorkspaceTheme, resolveTheme, readPreference, savePreference, microphonePermitted } from "./workspace-preferences";
@@ -120,6 +121,7 @@ function FaizanWorkspaceInner({
     logout,
   } = useFirebase();
 
+  const dashboard = useDashboardConfig(Boolean(user && isVerified));
   const [activeTab, setActiveTab] = useState<WorkspaceTab>("companion");
   const [devicePreferences, setDevicePreferences] = useState<{ uid: string; theme: WorkspaceTheme; microphone: boolean }>({ uid: "", theme: "ocean", microphone: false });
   const theme = user?.uid === devicePreferences.uid ? devicePreferences.theme : "ocean";
@@ -1017,7 +1019,7 @@ function FaizanWorkspaceInner({
             </div>
           </div>
 
-          <HologramConsole key={user.uid + ":" + selectedVoiceGender} accountId={user.uid} gender={selectedVoiceGender} name={resolvedCharacterName} />
+          <HologramConsole key={user.uid + ":" + selectedVoiceGender} accountId={user.uid} gender={selectedVoiceGender} name={resolvedCharacterName} dashboardSkin={dashboard.active} />
 
           <div className="flex justify-end gap-3 pt-2">
             <button
@@ -1101,6 +1103,7 @@ function FaizanWorkspaceInner({
         <HologramConsole
           key={user.uid + ":" + selectedVoiceGender}
           accountId={user.uid}
+          dashboardSkin={dashboard.active}
           gender={selectedVoiceGender}
           name={resolvedCharacterName}
           listening={isListening}
