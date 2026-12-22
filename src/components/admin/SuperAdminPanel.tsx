@@ -80,6 +80,8 @@ export function SuperAdminPanel({
     isBootstrappedOwner,
     isVerified,
     openAuthModal,
+    resendVerificationEmail,
+    refreshUserState,
     logout,
     reloadPublicConfig,
   } = useFirebase();
@@ -225,6 +227,7 @@ export function SuperAdminPanel({
             >
               Sign In
             </button>
+            {publicConfig.allowPublicRegistration ? <button type="button" onClick={() => openAuthModal("signup")} className="rounded-full border border-white/20 px-6 py-2.5 text-sm font-semibold text-white">Create Account</button> : null}
             <button
               type="button"
               onClick={onExit}
@@ -243,12 +246,13 @@ export function SuperAdminPanel({
       <div className="min-h-screen bg-black text-white flex items-center justify-center p-6">
         <div className="max-w-md w-full rounded-3xl border border-red-400/30 bg-[#0b0708] p-8 space-y-4 text-center">
           <Shield className="mx-auto size-10 text-red-300" />
-          <h1 className="text-2xl font-bold">Administrator Access Required</h1>
+          <h1 className="text-2xl font-bold">{isVerified ? "Administrator Access Required" : "Verify Your Email"}</h1>
           <p className="text-sm text-[#C0C0C0]">
             Signed in as <span className="text-white">{user.email}</span>. Only
             verified administrators or the owner account (
             {OFFICIAL_BOOTSTRAPPED_OWNER_EMAIL}) can access this panel.
           </p>
+          {!isVerified ? <div className="flex flex-wrap justify-center gap-2"><button type="button" className="rounded-xl border border-white/20 px-3 py-2" onClick={() => void resendVerificationEmail().then(() => notifyApp("Verification email sent", "success")).catch(() => notifyApp("Could not send verification email", "error"))}>Resend verification email</button><button type="button" className="rounded-xl border border-white/20 px-3 py-2" onClick={() => void refreshUserState().catch(() => notifyApp("Could not refresh account", "error"))}>I verified my email</button></div> : null}
           <div className="flex flex-wrap justify-center gap-2 pt-2">
             <button
               type="button"
