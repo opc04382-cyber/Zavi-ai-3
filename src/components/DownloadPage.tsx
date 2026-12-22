@@ -51,7 +51,7 @@ const systemRequirements = [
 ];
 
 export function DownloadPage({ onBackHome }: DownloadPageProps) {
-  const { publicConfig } = useFirebase();
+  const { publicConfig,user,isVerified,authReady,openAuthModal } = useFirebase();
   const [isChecking, setIsChecking] = useState(true);
   const [release, setRelease] = useState<ReleaseVerificationResult | null>(null);
   const [hasAutoStarted, setHasAutoStarted] = useState(false);
@@ -74,7 +74,7 @@ export function DownloadPage({ onBackHome }: DownloadPageProps) {
       setIsChecking(false);
 
       if (
-        result.status === "verified" &&
+        result.status === "verified" && user && isVerified &&
         !bridge?.isDesktop &&
         consumeAutoDownloadFlag()
       ) {
@@ -83,7 +83,7 @@ export function DownloadPage({ onBackHome }: DownloadPageProps) {
       }
     },
     [
-      bridge?.isDesktop,
+      bridge?.isDesktop,user,isVerified,
       publicConfig.appVersion,
       publicConfig.githubOwner,
       publicConfig.githubRepo,
@@ -96,6 +96,7 @@ export function DownloadPage({ onBackHome }: DownloadPageProps) {
     void checkRelease(false);
   }, [checkRelease]);
 
+  if(!authReady||!user||!isVerified) return <main className="min-h-screen p-8 text-white"><h1 className="text-3xl font-bold">Sign in before downloading ZAVI AI</h1><p className="my-4">{!authReady?"Checking your account…":user?"Verify your email to continue.":"Use Google or create a verified email account."}</p>{authReady&&!user&&<><button onClick={()=>openAuthModal("signin")} className="zavi-theme-button">Sign In / Google</button><button onClick={()=>openAuthModal("signup")} className="zavi-theme-button">Create account</button></>}<button className="zavi-theme-button" onClick={onBackHome}>Back to website</button></main>;
   const releaseConfig = getActiveReleaseConfig();
   const activeVersion =
     release?.status === "verified"
