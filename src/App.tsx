@@ -7,13 +7,16 @@ import { AuthModal } from "./components/AuthModal";
 import { SplashScreen } from "./components/SplashScreen";
 import { FaizanWorkspace } from "./components/FaizanWorkspace";
 
-type AppRoute = "home" | "download" | "super-admin" | "app";
+type AppRoute = "about" | "features" | "contact" | "home" | "download" | "super-admin" | "app";
 
 function isElectronEnvironment(): boolean {
   return Boolean(window.faizanDesktop?.isDesktop || window.zaviDesktop?.isDesktop);
 }
 
 function resolveRouteFromHash(hash: string): AppRoute {
+  if (hash === "#about") return "about";
+  if (hash === "#features") return "features";
+  if (hash === "#contact") return "contact";
   if (hash === "#super-admin") {
     return "super-admin";
   }
@@ -88,7 +91,7 @@ export default function App() {
       ) : (
         route === "download" ? (
           <DownloadPage onBackHome={() => { window.location.hash = "#home"; }} />
-        ) : <OriginalHome />
+        ) : <OriginalHome page={route} />
       )}
 
       <AppNotificationBanner />
