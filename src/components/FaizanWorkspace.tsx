@@ -740,6 +740,7 @@ export function FaizanWorkspace({
             >
               Get Windows App
             </button>
+            <button type="button" onClick={onOpenAdmin}>Owner Admin Panel</button>
           </div>
         </header>
 

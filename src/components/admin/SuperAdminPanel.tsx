@@ -183,8 +183,15 @@ export function SuperAdminPanel({
 
   if (!authReady) {
     return (
-      <div className="min-h-screen bg-black text-white flex items-center justify-center p-6">
-        <p className="text-sm text-[#C0C0C0]">Loading authentication...</p>
+      <div className="zavi-welcome">
+        <div className="zavi-welcome-card">
+          <h1>Owner Admin Panel</h1>
+          <p>Waiting for the account service. Check your network if this takes too long.</p>
+          <div className="zavi-welcome-actions">
+            <button type="button" onClick={() => openAuthModal("signin")}>Sign In</button>
+            <button type="button" onClick={onExit}>Back</button>
+          </div>
+        </div>
       </div>
     );
   }
@@ -192,10 +199,10 @@ export function SuperAdminPanel({
   if (!user) {
     return (
       <div className="min-h-screen bg-black text-white flex items-center justify-center p-6">
-        <div className="max-w-md w-full rounded-3xl border border-[#8DC63F]/30 bg-[#070b09] p-8 space-y-5 text-center">
+        <div className="zavi-welcome-card">
           <img
             src={OFFICIAL_LOGO_SRC}
-            alt="Faizan Service logo"
+            alt="ZAVI AI logo"
             className="mx-auto size-14 rounded-2xl object-contain border border-[#8DC63F]/35"
           />
           <h1 className="text-2xl font-bold">
@@ -205,7 +212,7 @@ export function SuperAdminPanel({
             Sign in with your verified administrator or owner account (
             {OFFICIAL_BOOTSTRAPPED_OWNER_EMAIL}) to open the control center.
           </p>
-          <div className="flex flex-wrap justify-center gap-2">
+          <div className="zavi-welcome-actions">
             <button
               type="button"
               onClick={() => openAuthModal("signin")}

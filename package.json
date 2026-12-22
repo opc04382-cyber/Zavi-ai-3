@@ -14,7 +14,7 @@
     "typecheck": "tsc -b",
     "lint": "eslint .",
     "icons:generate": "node scripts/generate-icons.mjs",
-    "electron:preview": "npm run build && electron .",
+    "electron:preview": "npm run build && electron . --zavi-preview",
     "electron:dev": "ELECTRON_RENDERER_URL=http://localhost:3000 electron .",
     "dist:win": "npm run test:release-config && npm run icons:generate && npm run build && electron-builder --win nsis --x64 --config electron-builder.yml --publish never",
     "test:release-config": "node --test scripts/release-config.test.mjs"

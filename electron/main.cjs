@@ -4,12 +4,13 @@ const path = require("node:path");
 
 const APP_NAME = "ZAVI AI";
 const APP_ID = "com.faizanservice.desktop";
+const IS_PREVIEW = process.argv.includes("--zavi-preview");
 
 // Preserve the previous Electron user-data location while changing the visible name.
 app.setName(APP_NAME);
-app.setPath("userData", path.join(app.getPath("appData"), "Faizan Service"));
+app.setPath("userData", path.join(app.getPath("appData"), IS_PREVIEW ? "ZAVI AI Preview" : "Faizan Service"));
 if (process.platform === "win32") {
-  app.setAppUserModelId(APP_ID);
+  app.setAppUserModelId(IS_PREVIEW ? `${APP_ID}.preview` : APP_ID);
 }
 
 let mainWindow = null;
@@ -144,7 +145,7 @@ function createMainWindow() {
     height: 820,
     minWidth: 960,
     minHeight: 640,
-    title: APP_NAME,
+    title: IS_PREVIEW ? `${APP_NAME} — Preview` : APP_NAME,
     backgroundColor: "#000000",
     icon: resolveAppIcon(),
     show: false,
