@@ -2,6 +2,7 @@ type ReleaseAsset = {
   name?: string;
   state?: string;
   size?: number;
+  download_count?: number;
   browser_download_url?: string;
   digest?: string | null;
 };
