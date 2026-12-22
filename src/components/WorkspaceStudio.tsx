@@ -1,0 +1,22 @@
+import {useEffect,useRef,useState} from "react";
+import {Camera,Film,Workflow,Activity} from "lucide-react";
+import {youtubeId} from "./studio-media";
+import {FounderPortrait} from "./FounderPortrait";
+import "./workspace-studio.css";
+export type RequestStage="idle"|"saving"|"request"|"reply"|"complete"|"failed";
+export function StudioMedia(){
+ const video=useRef<HTMLVideoElement>(null),stream=useRef<MediaStream|null>(null),generation=useRef(0);
+ const [active,setActive]=useState(false),[pending,setPending]=useState(false),[error,setError]=useState("");
+ const [url,setUrl]=useState(""),[media,setMedia]=useState<string|null>(null),[mediaError,setMediaError]=useState("");
+ function stop(){generation.current++;stream.current?.getTracks().forEach(t=>t.stop());stream.current=null;if(video.current)video.current.srcObject=null;setActive(false);setPending(false)}
+ useEffect(()=>()=>{generation.current++;stream.current?.getTracks().forEach(t=>t.stop())},[]);
+ async function start(){const id=++generation.current;setPending(true);setError("");try{if(!navigator.mediaDevices?.getUserMedia)throw Error();const next=await navigator.mediaDevices.getUserMedia({video:true,audio:false});if(id!==generation.current){next.getTracks().forEach(t=>t.stop());return}stream.current=next;if(video.current)video.current.srcObject=next;setActive(true)}catch{if(id===generation.current)setError("Camera unavailable or permission declined.")}finally{if(id===generation.current)setPending(false)}}
+ return <aside className="zavi-studio-media" aria-label="Media workspace">
+ <section className="zavi-studio-card"><h2><Camera size={17}/> Local camera</h2><div className="zavi-studio-camera">{!active&&<span>Camera off</span>}<video ref={video} autoPlay playsInline muted hidden={!active}/></div><button type="button" className="zavi-theme-button" onClick={()=>active||pending?stop():void start()}>{pending?"Cancel camera request":active?"Stop camera":"Enable camera"}</button><p className="zavi-studio-muted">Explicit permission. Preview stays on this device.</p>{error&&<p role="alert">{error}</p>}</section>
+ <section className="zavi-studio-card"><h2><Film size={17}/> Media player</h2><form onSubmit={e=>{e.preventDefault();const id=youtubeId(url);setMediaError(id?"":"Enter a valid HTTPS YouTube video URL.");setMedia(id)}}><label htmlFor="zavi-media-url">YouTube video URL</label><input id="zavi-media-url" value={url} onChange={e=>setUrl(e.target.value)} placeholder="https://youtu.be/…" required/><button className="zavi-theme-button">Load video</button></form>{media&&<><iframe title="Selected YouTube video" src={"https://www.youtube-nocookie.com/embed/"+media} allow="encrypted-media; fullscreen; picture-in-picture" allowFullScreen sandbox="allow-scripts allow-same-origin allow-presentation" referrerPolicy="strict-origin-when-cross-origin"/><button type="button" className="zavi-theme-button" onClick={()=>setMedia(null)}>Close video</button><a href={"https://www.youtube.com/watch?v="+media} target="_blank" rel="noopener noreferrer">Open in browser</a></>}{mediaError&&<p role="alert">{mediaError}</p>}<p className="zavi-studio-muted">You choose the video; ZAVI does not monitor other applications.</p></section>
+ <section className="zavi-studio-card"><h2>Founder</h2><FounderPortrait/></section></aside>
+}
+export function StudioActivity({stage,memoryCount,skillCount,provider,messageCount}:{stage:RequestStage;memoryCount:number;skillCount:number;provider:string;messageCount:number}){
+ const steps:[string,RequestStage][]=[["Save instruction","saving"],["Provider request","request"],["Save reply","reply"],["Completed","complete"]];
+ return <section className="zavi-studio-card zavi-studio-activity" aria-label="Task diagram and module activity"><h2><Workflow size={18}/> Task flow</h2><ol className="zavi-studio-flow">{steps.map(([label,key])=><li key={key} data-current={stage===key} aria-current={stage===key?"step":undefined}>{label}</li>)}</ol><p role="status">{stage==="failed"?"Last request failed. See the notification.":stage==="idle"?"Waiting for an instruction.":stage==="complete"?"Last reply saved.":"Working: "+steps.find(s=>s[1]===stage)?.[0]}</p><h3><Activity size={16}/> Workspace modules</h3><dl><div><dt>Provider selected</dt><dd>{provider}</dd></div><div><dt>Saved memories</dt><dd>{memoryCount}</dd></div><div><dt>Enabled skills</dt><dd>{skillCount}</dd></div><div><dt>Loaded messages</dt><dd>{messageCount}</dd></div></dl></section>
+}
