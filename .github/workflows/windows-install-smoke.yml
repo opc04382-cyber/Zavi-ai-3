@@ -1,0 +1,55 @@
+name: ZAVI isolated Windows installer smoke test
+on:
+  push:
+    branches: ["development/live-validation"]
+    paths: [".github/workflows/windows-install-smoke.yml"]
+  workflow_dispatch:
+permissions:
+  actions: read
+  contents: read
+jobs:
+  install-and-launch:
+    runs-on: windows-latest
+    timeout-minutes: 8
+    steps:
+      - name: Download exact prior Windows test build
+        uses: actions/download-artifact@v4
+        with:
+          name: ZAVI-AI-Windows-Test
+          run-id: '51114223897'
+          github-token: ${{ github.token }}
+          path: staging
+      - name: Verify installer SHA256 then install in disposable VM
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $installer = Get-Item 'staging/ZAVI-AI-Setup.exe'
+          $expected = ((Get-Content 'staging/SHA256SUMS.txt' -Raw).Trim() -split '\s+')[0]
+          if ($expected -notmatch '^[a-fA-F0-9]{64}$') { throw 'Invalid checksum' }
+          if ((Get-FileHash $installer.FullName -Algorithm SHA256).Hash -ne $expected) { throw 'Installer checksum mismatch' }
+          $signature = Get-AuthenticodeSignature $installer.FullName
+          Write-Host "Installer signature status: $($signature.Status) (isolated test build only)"
+          $target = Join-Path $env:RUNNER_TEMP 'ZaviInstallSmoke'
+          $setup = Start-Process -FilePath $installer.FullName -ArgumentList "/S /D=$target" -PassThru -Wait
+          if ($setup.ExitCode -ne 0) { throw "Installer exited $($setup.ExitCode)" }
+          $app = Join-Path $target 'ZAVI AI.exe'
+          if (!(Test-Path $app)) { throw 'Installed executable missing' }
+          if (!(Test-Path (Join-Path $target 'resources/app.asar'))) { throw 'Packaged application missing' }
+          Write-Host "Installer completed with exit code zero; executable and app.asar present."
+          "ZAVI_SMOKE_APP=$app" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV
+      - name: Launch installed Electron app and check process survives
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $app = $env:ZAVI_SMOKE_APP
+          $launch = Start-Process -FilePath $app -PassThru
+          try {
+            Start-Sleep -Seconds 15
+            $running = @(Get-Process -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq $app })
+            if ($running.Count -eq 0) { throw 'Installed app did not remain running' }
+            $window = @($running | Where-Object { $_.MainWindowHandle -ne 0 })
+            Write-Host "Installed app running: $($running.Count) processes; visible window handles: $($window.Count)."
+            Write-Host 'This is a process startup smoke test; does not validate actual login or voice.'
+          } finally {
+            Get-Process -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq $app } | Stop-Process -Force -ErrorAction SilentlyContinue
+          }
