@@ -1,0 +1,8 @@
+import {doc,setDoc,serverTimestamp,Timestamp,onSnapshot,runTransaction} from "firebase/firestore";
+import {db} from "./firebase";
+import {createPairToken,pairHash,PAIR_TTL_MS,pairUrl,canConsume} from "./pairingToken";
+function reference(uid:string,hash:string){return doc(db,"users",uid,"devicePairing",hash);}
+export async function issuePair(uid:string,desktopLabel:string){const token=createPairToken();const hash=await pairHash(token);const expiresAt=Date.now()+PAIR_TTL_MS;await setDoc(reference(uid,hash),{status:"pending",desktopLabel:desktopLabel.trim().slice(0,80)||"Windows PC",createdAt:serverTimestamp(),expiresAt:Timestamp.fromMillis(expiresAt)});return {hash,expiresAt,url:pairUrl(token)};}
+export function observePair(uid:string,hash:string,onChange:(state:string,phone?:string)=>void,onError:()=>void){return onSnapshot(reference(uid,hash),snap=>{const d=snap.data();onChange(d?.status??"cancelled",d?.phoneLabel);},onError);}
+export async function cancelPair(uid:string,hash:string){await runTransaction(db,async tx=>{const ref=reference(uid,hash);const snap=await tx.get(ref);if(snap.data()?.status==='pending')tx.delete(ref);});}
+export async function confirmPair(uid:string,token:string,phoneLabel:string){const label=phoneLabel.trim().slice(0,80);if(!label)throw new Error("Name your phone");const hash=await pairHash(token);return runTransaction(db,async tx=>{const ref=reference(uid,hash);const snap=await tx.get(ref);const state=snap.data();if(!state||!canConsume({status:state.status,expiresAt:state.expiresAt}))throw new Error("QR expired, used or unavailable");tx.update(ref,{status:"paired",phoneLabel:label,confirmedAt:serverTimestamp()});return state.desktopLabel as string;});}
