@@ -1,0 +1,13 @@
+import {test,before,after} from "node:test";
+import {readFileSync} from "node:fs";
+import {initializeTestEnvironment,assertSucceeds,assertFails} from "@firebase/rules-unit-testing";
+import {doc,getDoc,setDoc,deleteDoc} from "firebase/firestore";
+let env;
+before(async()=>{env=await initializeTestEnvironment({projectId:"demo-zavi-v5",firestore:{rules:readFileSync("firestore.rules","utf8")}});await env.withSecurityRulesDisabled(async ctx=>{await setDoc(doc(ctx.firestore(),"admins","legacyadmin"),{role:"admin"})})});
+after(async()=>{await env?.cleanup()});
+const photo={photoData:"data:image/png;base64,aGVsbG8="};
+const ref=ctx=>doc(ctx.firestore(),"websiteContent","founder");
+const owner=()=>env.authenticatedContext("verifiedowner",{email:"opc04382@gmail.com",email_verified:true});
+test("verified exact owner can publish and remove founder photo; public gets only public content",async()=>{await assertSucceeds(setDoc(ref(owner()),photo));await assertSucceeds(getDoc(ref(env.unauthenticatedContext())));await assertSucceeds(deleteDoc(ref(owner())))});
+test("anonymous, wrong email, unverified owner, and legacy role cannot publish",async()=>{for(const ctx of [env.unauthenticatedContext(),env.authenticatedContext("otheruser",{email:"someone@gmail.com",email_verified:true}),env.authenticatedContext("unverified",{email:"opc04382@gmail.com",email_verified:false}),env.authenticatedContext("legacyadmin",{email:"legacy@gmail.com",email_verified:true})])await assertFails(setDoc(ref(ctx),photo))});
+test("owner cannot publish SVG or grant new administrator role",async()=>{await assertFails(setDoc(ref(owner()),{photoData:"data:image/svg+xml;base64,abcd"}));await assertFails(setDoc(doc(owner().firestore(),"admins","newadmin"),{role:"admin"}))});
