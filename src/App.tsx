@@ -1,14 +1,5 @@
 import { useEffect, useState } from "react";
-import { Spacer } from "./sections/Spacer";
-import { Navbar } from "./sections/Navbar";
-import { HeroIntroduction } from "./sections/HeroIntroduction";
-import { StonicCharacter } from "./sections/StonicCharacter";
-import { TheyDidnTBuySection } from "./sections/TheyDidnTBuySection";
-import { LifetimePlan } from "./sections/LifetimePlan";
-import { FounderStory } from "./sections/FounderStory";
-import { Faq } from "./sections/Faq";
-import { ContactAndLegalSection } from "./components/ContactAndLegalSection";
-import { Footer } from "./sections/Footer";
+import { OriginalHome } from "./components/OriginalHome";
 import { SuperAdminPanel } from "./components/admin/SuperAdminPanel";
 import { DownloadPage } from "./components/DownloadPage";
 import { AppNotificationBanner } from "./components/AppNotificationBanner";
@@ -95,31 +86,9 @@ export default function App() {
           }}
         />
       ) : (
-        <div>
-          <div className="noise-bg" />
-          <div className="text-white selection:bg-[#8DC63F] selection:text-black min-h-screen bg-transparent">
-            <Spacer />
-            <Navbar />
-            {route === "download" ? (
-              <DownloadPage
-                onBackHome={() => {
-                  window.location.hash = "#home";
-                }}
-              />
-            ) : (
-              <main>
-                <HeroIntroduction />
-                <StonicCharacter />
-                <TheyDidnTBuySection />
-                <LifetimePlan />
-                <FounderStory />
-                <Faq />
-                <ContactAndLegalSection />
-              </main>
-            )}
-            <Footer />
-          </div>
-        </div>
+        route === "download" ? (
+          <DownloadPage onBackHome={() => { window.location.hash = "#home"; }} />
+        ) : <OriginalHome />
       )}
 
       <AppNotificationBanner />

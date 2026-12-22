@@ -2,6 +2,8 @@ import {
   OFFICIAL_BOOTSTRAPPED_OWNER_EMAIL,
   OFFICIAL_INSTALLER_FILENAME,
   OFFICIAL_PRODUCT_NAME,
+  OFFICIAL_COMPANY_NAME,
+  OFFICIAL_FOUNDER_NAME,
 } from "./brand";
 import {
   ReleaseDistributionConfig,
@@ -29,12 +31,12 @@ export const defaultSuperAdminSettings: SuperAdminSettings = {
     allowPublicRegistration: true,
   },
   ownerControl: {
-    ownerName: "Faizan Rajak",
-    serviceName: OFFICIAL_PRODUCT_NAME,
+    ownerName: OFFICIAL_FOUNDER_NAME,
+    serviceName: OFFICIAL_COMPANY_NAME,
     ownerEmail: OFFICIAL_BOOTSTRAPPED_OWNER_EMAIL,
     ownerPhone: "+92-300-0000000",
     whatsappNumber: "+92-300-0000000",
-    paymentAccountTitle: "Faizan Rajak",
+    paymentAccountTitle: "",
     paymentAccountNumber: "0000-0000000-0",
     paymentInstructions:
       "All current Gen 3 plans are FREE. Submit a feedback or proof reference code if prompted by support.",

@@ -1,0 +1,9 @@
+const $=id=>document.getElementById(id);
+async function refreshContent(){try{const response=await fetch('/api/website-content',{cache:'no-store'});if(!response.ok)return;const {content}=await response.json();for(const key of ['productName','heroTitle','heroDescription','companyName','founderName','assistantName'])$(key).textContent=content[key];$('footerCompany').textContent=content.companyName;
+ if(content.videoUrl){$('showcaseVideo').src=content.videoUrl;$('showcaseVideo').hidden=false;$('showcase').hidden=false}
+ for(const item of content.screenshots){const card=document.createElement('article');card.className='card';const img=document.createElement('img');img.src=item.url;img.alt=item.title;img.loading='lazy';img.referrerPolicy='no-referrer';const title=document.createElement('h3');title.textContent=item.title;const desc=document.createElement('p');desc.textContent=item.description;card.append(img,title,desc);$('screenshotGallery').append(card);$('showcase').hidden=false}
+}catch{/* Keep honest default preview when backend is not configured. */}}
+async function refreshRelease(){try{const response=await fetch('/api/release',{cache:'no-store'});if(!response.ok)return;const {release}=await response.json();if(!release)return;const u=new URL(release.url);if(u.protocol!=='https:'||u.hostname!=='github.com'||u.pathname!=='/opc04382-cyber/Zavi-ai-3/releases/download/'+encodeURIComponent(release.version)+'/ZAVI-AI-Setup.exe'||!/^\w[\w.-]{0,60}$/.test(release.version)||!(/^[a-f0-9]{64}$/i.test(release.sha256)))return;
+ $('installerDownload').href=u.href;$('installerDownload').hidden=false;$('installerStatus').textContent='Release '+release.version+' · SHA-256 '+release.sha256;
+}catch{/* Private draft never becomes a public download. */}}
+void refreshContent();void refreshRelease();

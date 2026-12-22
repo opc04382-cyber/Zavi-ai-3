@@ -69,7 +69,7 @@ export function makeControl({ db, origin, env = {}, now = Date.now, fetcher = fe
         return { release: selectRelease(await result.json()) };
       }
       const uid = await identity(bearer);
-      if (method === 'GET' && route === '/me') return { owner: (await db.role(uid)) === 'owner' };
+      if (method === 'GET' && route === '/me') return { uid, owner: (await db.role(uid)) === 'owner' };
       if (route === '/settings') {
         await owner(uid);
         if (method === 'GET') return status();
