@@ -1,0 +1,29 @@
+name: Complete ZAVI V5 source ZIP
+on:
+  push:
+    branches: [development/source-zip-v5]
+permissions:
+  contents: read
+jobs:
+  source:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 1f5159fa6ac2afa5747a53dc7ea216df8509bf67
+          persist-credentials: false
+      - name: Export exact source revision
+        run: |
+          mkdir -p "$RUNNER_TEMP/source"
+          git archive --format=zip --prefix=ZAVI-AI-V5/ --output="$RUNNER_TEMP/source/ZAVI-AI-V5-Source.zip" HEAD
+          unzip -tq "$RUNNER_TEMP/source/ZAVI-AI-V5-Source.zip"
+          unzip -Z1 "$RUNNER_TEMP/source/ZAVI-AI-V5-Source.zip" | grep -Fx 'ZAVI-AI-V5/package.json'
+          unzip -Z1 "$RUNNER_TEMP/source/ZAVI-AI-V5-Source.zip" | grep -Fx 'ZAVI-AI-V5/firestore.rules'
+          unzip -Z1 "$RUNNER_TEMP/source/ZAVI-AI-V5-Source.zip" | grep -Fx 'ZAVI-AI-V5/electron/main.cjs'
+          sha256sum "$RUNNER_TEMP/source/ZAVI-AI-V5-Source.zip"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ZAVI-AI-V5-Source
+          path: ${{ runner.temp }}/source/ZAVI-AI-V5-Source.zip
+          if-no-files-found: error
+          retention-days: 7
