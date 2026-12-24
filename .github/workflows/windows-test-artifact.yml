@@ -51,13 +51,29 @@ jobs:
           "$hash  ZAVI-AI-Setup.exe" | Set-Content -Encoding ascii 'release/SHA256SUMS.txt'
           Get-AuthenticodeSignature $file.FullName | Select-Object Status
           Write-Host "Development test build only; not signed, not published."
-      - name: Upload test installer ZIP artifact (expires in 1 day)
-        uses: actions/upload-artifact@v4
-        with:
-          name: ZAVI-AI-Windows-Test
-          path: |
-            release/ZAVI-AI-Setup.exe
-            release/SHA256SUMS.txt
-          if-no-files-found: error
-          retention-days: 1
-          compression-level: 0
+      - name: Install and launch smoke test on isolated Windows runner
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $installer = (Resolve-Path 'release/ZAVI-AI-Setup.exe').Path
+          $installDir = Join-Path $env:RUNNER_TEMP 'ZAVI-AI-Smoke'
+          $install = Start-Process -FilePath $installer -ArgumentList @('/S', "/D=$installDir") -Wait -PassThru
+          if ($install.ExitCode -ne 0) { throw "Installation failed: $($install.ExitCode)" }
+          $appPath = Join-Path $installDir 'ZAVI AI.exe'
+          if (-not (Test-Path $appPath -PathType Leaf)) { throw 'Installed application missing' }
+          $app = Start-Process -FilePath $appPath -PassThru
+          try {
+            $deadline = (Get-Date).AddSeconds(40)
+            do {
+              Start-Sleep -Seconds 2
+              $app.Refresh()
+              if ($app.HasExited) { throw "Installed app exited early: $($app.ExitCode)" }
+            } until ($app.MainWindowHandle -ne [IntPtr]::Zero -or (Get-Date) -ge $deadline)
+            if ($app.MainWindowHandle -eq [IntPtr]::Zero) { throw 'Installed app did not open a window' }
+            Write-Host 'Installed application opened a window on the Windows runner.'
+          } finally {
+            if (-not $app.HasExited) {
+              Stop-Process -Id $app.Id -Force -ErrorAction SilentlyContinue
+            }
+          }
+          Write-Host 'Unsigned build is not published or uploaded from this public repository.'
